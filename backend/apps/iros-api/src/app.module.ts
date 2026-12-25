@@ -12,7 +12,10 @@ import { T } from './libs/types/common';
 		ConfigModule.forRoot({ isGlobal: true }),
 		GraphQLModule.forRoot({
 			driver: ApolloDriver,
-			playground: true,
+			playground: process.env.NODE_ENV !== 'production',
+			introspection: process.env.NODE_ENV !== 'production',
+			hideSchemaDetailsFromClientErrors: process.env.NODE_ENV === 'production',
+			parseOptions: { maxTokens: 1000 }, // stops one request from carrying hundreds of queries
 			autoSchemaFile: true,
 			context: ({ req, res }) => ({ req, res }),
 			formatError: (error: T) => {
