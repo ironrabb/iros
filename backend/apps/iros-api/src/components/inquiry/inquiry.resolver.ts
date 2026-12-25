@@ -1,8 +1,8 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { InquiryService } from './inquiry.service';
-import { Inquiry } from '../../libs/dto/inquiry/inquiry';
-import { InquiryInput } from '../../libs/dto/inquiry/inquiry.input';
+import { Inquiries, Inquiry } from '../../libs/dto/inquiry/inquiry';
+import { AllInquiriesInquiry, InquiryInput } from '../../libs/dto/inquiry/inquiry.input';
 import { MemberType } from '../../libs/enums/member.enum';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -22,9 +22,9 @@ export class InquiryResolver {
 	/** ADMIN **/
 	@Roles(MemberType.ADMIN)
 	@UseGuards(RolesGuard)
-	@Query(() => String)
-	public async getAllInquiriesByAdmin(): Promise<string> {
+	@Query(() => Inquiries)
+	public async getAllInquiriesByAdmin(@Args('input') input: AllInquiriesInquiry): Promise<Inquiries> {
 		console.log('Query: getAllInquiriesByAdmin');
-		return await this.inquiryService.getAllInquiriesByAdmin();
+		return await this.inquiryService.getAllInquiriesByAdmin(input);
 	}
 }

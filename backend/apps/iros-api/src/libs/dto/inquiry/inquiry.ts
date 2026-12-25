@@ -1,5 +1,6 @@
-import { Field, ObjectType } from '@nestjs/graphql';
+import { Field, Int, ObjectType } from '@nestjs/graphql';
 import { ObjectId } from 'mongoose';
+import { TotalCounter } from '../apartment/apartment';
 
 @ObjectType()
 export class Inquiry {
@@ -20,4 +21,18 @@ export class Inquiry {
 
 	@Field(() => Date)
 	createdAt: Date;
+
+	/** from aggregation **/
+
+	@Field(() => Int, { nullable: true })
+	apartmentNumber?: number;
+}
+
+@ObjectType()
+export class Inquiries {
+	@Field(() => [Inquiry])
+	list: Inquiry[];
+
+	@Field(() => [TotalCounter], { nullable: true })
+	metaCounter: TotalCounter[];
 }

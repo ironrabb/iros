@@ -13,6 +13,15 @@ export const lookupLayout = {
 	},
 };
 
+export const lookupApartment = {
+	$lookup: {
+		from: 'apartments',
+		localField: 'apartmentId',
+		foreignField: '_id',
+		as: 'apartmentData',
+	},
+};
+
 export const shapeIntoMongoObjectId = (target: any) => {
 	if (!isValidObjectId(target)) throw new BadRequestException(Message.BAD_REQUEST);
 	return typeof target === 'string' ? new Types.ObjectId(target) : target;
