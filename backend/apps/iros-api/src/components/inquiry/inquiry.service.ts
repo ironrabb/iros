@@ -14,7 +14,6 @@ export class InquiryService {
 		private readonly apartmentService: ApartmentService,
 	) {}
 
-	// shortcut: no rate limit, add one before the site goes public
 	public async createInquiry(input: InquiryInput): Promise<Inquiry> {
 		await this.apartmentService.getApartment(input.apartmentId); // throws if there is no such apartment
 		try {

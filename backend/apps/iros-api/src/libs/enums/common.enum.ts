@@ -5,6 +5,7 @@ export enum Message {
 	BAD_REQUEST = 'Bad Request',
 	CREATE_FAILED = 'Create failed!',
 	WRONG_NICK_OR_PASSWORD = 'Wrong nick or password!',
+	TOO_MANY_REQUESTS = 'Too many requests, please try again later!',
 	NOT_AUTHENTICATED = 'You are not authenticated, please login first!',
 	ONLY_SPECIFIC_ROLES_ALLOWED = 'Allowed only for members with specific roles!',
 }

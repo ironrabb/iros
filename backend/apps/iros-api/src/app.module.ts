@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
+import { minutes, ThrottlerModule } from '@nestjs/throttler';
 import { ApolloDriver } from '@nestjs/apollo';
 import { ComponentsModule } from './components/components.module';
 import { DatabaseModule } from './database/database.module';
@@ -13,6 +14,7 @@ import { T } from './libs/types/common';
 			driver: ApolloDriver,
 			playground: true,
 			autoSchemaFile: true,
+			context: ({ req, res }) => ({ req, res }),
 			formatError: (error: T) => {
 				const graphQLFormattedError = {
 					code: error?.extensions?.code,
@@ -22,6 +24,7 @@ import { T } from './libs/types/common';
 				return graphQLFormattedError;
 			},
 		}),
+		ThrottlerModule.forRoot([{ ttl: minutes(1), limit: 10 }]),
 		ComponentsModule,
 		DatabaseModule,
 	],
