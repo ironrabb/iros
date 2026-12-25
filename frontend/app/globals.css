@@ -98,7 +98,8 @@ select {
   transform: translateY(-50%);
 }
 
-.panel h2 {
+.panel h2,
+.dialog h2 {
   margin: 0;
   font-size: 1.5rem;
 }
@@ -130,9 +131,8 @@ select {
   font-weight: 700;
 }
 
-.back {
+.link {
   min-height: 2.75rem;
-  margin: -0.6rem 0 0.25rem;
   padding: 0;
   border: 0;
   background: none;
@@ -155,18 +155,18 @@ select {
   cursor: wait;
 }
 
-.contact {
+.form {
   margin-top: 1rem;
 }
 
-.contact label {
+.form label {
   display: block;
   margin-top: 0.75rem;
   color: #a3a8c0;
 }
 
-.contact input,
-.contact textarea {
+.form input,
+.form textarea {
   box-sizing: border-box;
   width: 100%;
   margin-top: 0.25rem;
@@ -179,18 +179,90 @@ select {
   resize: vertical;
 }
 
-.contact p,
+.form p,
 .sent {
   margin-top: 1rem;
   font-size: 1rem;
 }
 
-.contact p {
+.form p {
   color: #ff8b9c;
 }
 
 .sent {
   color: #5fe39a;
+}
+
+.panel .link {
+  margin: -0.6rem 0 0.25rem;
+}
+
+.dialog .link {
+  margin-top: 0.75rem;
+}
+
+.hint {
+  margin-top: 0.5rem;
+  color: #a3a8c0;
+  font-size: 1rem;
+}
+
+.dialog {
+  box-sizing: border-box;
+  width: min(23rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 1px solid rgb(46 200 255 / 40%);
+  border-radius: 1rem;
+  background: var(--background);
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: rgb(5 6 14 / 70%);
+}
+
+.favorite {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 1.25rem;
+  border: 1px solid var(--red);
+  border-radius: 0.5rem;
+  background: none;
+}
+
+.favorite + .primary {
+  margin-top: 0.75rem;
+}
+
+.favorite[aria-pressed="true"] {
+  background: rgb(255 46 77 / 20%);
+}
+
+.favorite span,
+.heart {
+  color: #ff5b74;
+}
+
+.account {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.5rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.account button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid rgb(232 234 246 / 30%);
+  border-radius: 0.5rem;
+  background: var(--background);
+}
+
+.nick {
+  margin-right: 0.5rem;
 }
 
 .panel dl {
@@ -233,12 +305,22 @@ select {
 }
 
 @media (max-width: 700px) {
-  /* Next to the title, so it does not cover the roof */
-  select {
-    position: absolute;
-    top: 1.25rem;
+  p {
+    font-size: 1rem;
+  }
+
+  header select {
+    margin-top: 0.4rem;
+    padding: 0.35rem 0.6rem;
+  }
+
+  .account {
+    top: 1rem;
     right: 1rem;
-    margin: 0;
+  }
+
+  .nick {
+    display: none;
   }
 
   .panel {

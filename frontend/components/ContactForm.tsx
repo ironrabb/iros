@@ -1,11 +1,10 @@
-import { CombinedGraphQLErrors } from "@apollo/client";
 import { useMutation } from "@apollo/client/react";
 import { type FormEvent, useState } from "react";
+import { errorCode } from "@/libs/errors";
 import { CREATE_INQUIRY } from "@/libs/queries";
 
 function errorText(error: unknown) {
-  // The API puts the code next to the message, not in the extensions
-  const code = CombinedGraphQLErrors.is(error) && (error.errors[0] as { code?: string }).code;
+  const code = errorCode(error);
   if (code === "TOO_MANY_REQUESTS") return "Too many requests. Please try again in 10 minutes.";
   if (code === "BAD_REQUEST") return "Please check your name and phone number.";
   return "The request could not be sent. Please try again later.";
@@ -50,7 +49,7 @@ export default function ContactForm({ apartmentId }: { apartmentId: string }) {
 
   // The limits are the same as in InquiryInput of the API
   return (
-    <form className="contact" onSubmit={submit}>
+    <form className="form" onSubmit={submit}>
       <label>
         Name
         <input name="name" autoComplete="name" autoFocus required minLength={2} maxLength={50} />

@@ -1,4 +1,5 @@
 import { gql, type TypedDocumentNode } from "@apollo/client";
+import type { SignedMember } from "./auth";
 
 export type ApartmentStatus = "AVAILABLE" | "RESERVED" | "SOLD";
 
@@ -91,5 +92,48 @@ export const CREATE_INQUIRY: TypedDocumentNode<{ createInquiry: { _id: string } 
     createInquiry(input: $input) {
       _id
     }
+  }
+`;
+
+interface MemberInput {
+  memberNick: string;
+  memberPassword: string;
+}
+
+export const LOGIN: TypedDocumentNode<{ login: SignedMember }, { input: MemberInput }> = gql`
+  mutation Login($input: LoginInput!) {
+    login(input: $input) {
+      _id
+      memberNick
+      accessToken
+    }
+  }
+`;
+
+export const SIGNUP: TypedDocumentNode<{ signup: SignedMember }, { input: MemberInput }> = gql`
+  mutation Signup($input: MemberInput!) {
+    signup(input: $input) {
+      _id
+      memberNick
+      accessToken
+    }
+  }
+`;
+
+export const GET_FAVORITES: TypedDocumentNode<{
+  getFavorites: { list: { __typename: "Apartment"; _id: string }[] };
+}> = gql`
+  query GetFavorites {
+    getFavorites(input: { page: 1, limit: 100 }) {
+      list {
+        _id
+      }
+    }
+  }
+`;
+
+export const LIKE_APARTMENT: TypedDocumentNode<{ likeTargetApartment: boolean }, { apartmentId: string }> = gql`
+  mutation LikeApartment($apartmentId: String!) {
+    likeTargetApartment(apartmentId: $apartmentId)
   }
 `;
