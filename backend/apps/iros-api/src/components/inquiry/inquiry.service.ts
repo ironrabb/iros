@@ -2,7 +2,8 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Inquiries, Inquiry } from '../../libs/dto/inquiry/inquiry';
-import { AllInquiriesInquiry, InquiryInput } from '../../libs/dto/inquiry/inquiry.input';
+import { OrdinaryInquiry } from '../../libs/dto/common.input';
+import { InquiryInput } from '../../libs/dto/inquiry/inquiry.input';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { lookupApartment } from '../../libs/config';
 import { ApartmentService } from '../apartment/apartment.service';
@@ -24,7 +25,7 @@ export class InquiryService {
 		}
 	}
 
-	public async getAllInquiriesByAdmin(input: AllInquiriesInquiry): Promise<Inquiries> {
+	public async getAllInquiriesByAdmin(input: OrdinaryInquiry): Promise<Inquiries> {
 		const result = await this.inquiryModel
 			.aggregate([
 				{ $sort: { createdAt: Direction.DESC, _id: Direction.DESC } },
