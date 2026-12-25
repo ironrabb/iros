@@ -1,5 +1,6 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { ObjectId } from 'mongoose';
 import { LikeService } from './like.service';
 import { Apartments } from '../../libs/dto/apartment/apartment';
 import { OrdinaryInquiry } from '../../libs/dto/common.input';
@@ -15,19 +16,19 @@ export class LikeResolver {
 	@Mutation(() => Boolean, { description: 'Returns true when the apartment is in favorites after the call' })
 	public async likeTargetApartment(
 		@Args('apartmentId') input: string,
-		@AuthMember('_id') memberId: string,
+		@AuthMember('_id') memberId: ObjectId,
 	): Promise<boolean> {
 		console.log('Mutation: likeTargetApartment');
-		return await this.likeService.toggleLike(shapeIntoMongoObjectId(memberId), shapeIntoMongoObjectId(input));
+		return await this.likeService.toggleLike(memberId, shapeIntoMongoObjectId(input));
 	}
 
 	@UseGuards(AuthGuard)
 	@Query(() => Apartments)
 	public async getFavorites(
 		@Args('input') input: OrdinaryInquiry,
-		@AuthMember('_id') memberId: string,
+		@AuthMember('_id') memberId: ObjectId,
 	): Promise<Apartments> {
 		console.log('Query: getFavorites');
-		return await this.likeService.getFavorites(shapeIntoMongoObjectId(memberId), input);
+		return await this.likeService.getFavorites(memberId, input);
 	}
 }

@@ -7,6 +7,7 @@ export enum Message {
 	CREATE_FAILED = 'Create failed!',
 	UPDATE_FAILED = 'Update failed!',
 	USED_MEMBER_NICK = 'Already used member nick!',
+	BLOCKED_USER = 'You have been blocked!',
 	WRONG_NICK_OR_PASSWORD = 'Wrong nick or password!',
 	TOO_MANY_REQUESTS = 'Too many requests, please try again later!',
 	NOT_AUTHENTICATED = 'You are not authenticated, please login first!',

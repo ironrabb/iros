@@ -1,6 +1,6 @@
 import { Field, ObjectType } from '@nestjs/graphql';
 import { ObjectId } from 'mongoose';
-import { MemberType } from '../../enums/member.enum';
+import { MemberStatus, MemberType } from '../../enums/member.enum';
 
 @ObjectType()
 export class Member {
@@ -9,6 +9,9 @@ export class Member {
 
 	@Field(() => MemberType)
 	memberType: MemberType;
+
+	@Field(() => MemberStatus)
+	memberStatus: MemberStatus;
 
 	@Field(() => String)
 	memberNick: string;
