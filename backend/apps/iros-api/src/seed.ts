@@ -1,0 +1,133 @@
+import 'reflect-metadata';
+import * as assert from 'node:assert';
+import mongoose from 'mongoose';
+import ApartmentSchema from './schemas/Apartment.model';
+import LayoutSchema from './schemas/Layout.model';
+import { ApartmentStatus } from './libs/enums/apartment.enum';
+import { RoomType } from './libs/enums/layout.enum';
+
+const FLOORS = 20;
+const PRICE_PER_SQUARE = 8_000_000;
+
+const { LIVING_ROOM, BEDROOM, KITCHEN, BATHROOM, HALL } = RoomType;
+type Room = [type: RoomType, x: number, z: number, width: number, depth: number];
+
+// One layout per position on the floor: A is x01, B is x02, C is x03, D is x04
+const layouts: { name: string; width: number; depth: number; rooms: Room[] }[] = [
+	{
+		name: 'A',
+		width: 6,
+		depth: 6,
+		rooms: [
+			[LIVING_ROOM, 0, 0, 4, 4],
+			[KITCHEN, 4, 0, 2, 4],
+			[BATHROOM, 0, 4, 2, 2],
+			[HALL, 2, 4, 4, 2],
+		],
+	},
+	{
+		name: 'B',
+		width: 9,
+		depth: 7,
+		rooms: [
+			[LIVING_ROOM, 0, 0, 5, 4],
+			[BEDROOM, 5, 0, 4, 4],
+			[KITCHEN, 0, 4, 4, 3],
+			[BATHROOM, 4, 4, 2, 3],
+			[HALL, 6, 4, 3, 3],
+		],
+	},
+	{
+		name: 'C',
+		width: 12,
+		depth: 7,
+		rooms: [
+			[LIVING_ROOM, 0, 0, 5, 4],
+			[BEDROOM, 5, 0, 4, 4],
+			[BEDROOM, 9, 0, 3, 4],
+			[KITCHEN, 0, 4, 5, 3],
+			[BATHROOM, 5, 4, 3, 3],
+			[HALL, 8, 4, 4, 3],
+		],
+	},
+	{
+		name: 'D',
+		width: 12,
+		depth: 9,
+		rooms: [
+			[LIVING_ROOM, 0, 0, 5, 5],
+			[BEDROOM, 5, 0, 4, 5],
+			[BEDROOM, 9, 0, 3, 5],
+			[KITCHEN, 0, 5, 4, 4],
+			[BATHROOM, 4, 5, 2, 4],
+			[HALL, 6, 5, 3, 4],
+			[BEDROOM, 9, 5, 3, 4],
+		],
+	},
+];
+
+// Rooms must fill the layout exactly, otherwise the 3D scene gets gaps or crossing walls
+for (const { name, width, depth, rooms } of layouts) {
+	const area = rooms.reduce((sum, [, , , w, d]) => sum + w * d, 0);
+	assert.equal(area, width * depth, `Layout ${name}: rooms do not fill it`);
+	rooms.forEach(([, x, z, w, d], i) => {
+		assert.ok(x >= 0 && z >= 0 && x + w <= width && z + d <= depth, `Layout ${name}: room ${i} is outside`);
+		for (const [, x2, z2, w2, d2] of rooms.slice(i + 1)) {
+			assert.ok(x + w <= x2 || x2 + w2 <= x || z + d <= z2 || z2 + d2 <= z, `Layout ${name}: room ${i} overlaps`);
+		}
+	});
+}
+
+const demoStatus = (index: number): ApartmentStatus => {
+	if (index % 7 === 0) return ApartmentStatus.SOLD;
+	if (index % 5 === 0) return ApartmentStatus.RESERVED;
+	return ApartmentStatus.AVAILABLE;
+};
+
+// $setOnInsert: a second run only adds what is missing and never overwrites edited data
+async function seed() {
+	await mongoose.connect(process.env.NODE_ENV === 'production' ? process.env.MONGO_PROD : process.env.MONGO_DEV);
+	const layoutModel = mongoose.model('Layout', LayoutSchema);
+	const apartmentModel = mongoose.model('Apartment', ApartmentSchema);
+	await Promise.all([layoutModel.init(), apartmentModel.init()]);
+
+	for (const [position, { name, width, depth, rooms }] of layouts.entries()) {
+		const layout = await layoutModel.findOneAndUpdate(
+			{ layoutName: name },
+			{
+				$setOnInsert: {
+					layoutWidth: width,
+					layoutDepth: depth,
+					layoutSquare: width * depth,
+					layoutBedrooms: rooms.filter(([type]) => type === BEDROOM).length,
+					layoutRooms: rooms.map(([roomType, x, z, w, d]) => ({ roomType, x, z, width: w, depth: d })),
+				},
+			},
+			{ upsert: true, new: true },
+		);
+
+		for (let floor = 1; floor <= FLOORS; floor++) {
+			await apartmentModel.updateOne(
+				{ apartmentNumber: floor * 100 + position + 1 },
+				{
+					$setOnInsert: {
+						apartmentFloor: floor,
+						// 1% more per floor, rounded to a million won
+						apartmentPrice: Math.round((width * depth * PRICE_PER_SQUARE * (1 + floor / 100)) / 1e6) * 1e6,
+						apartmentStatus: demoStatus((floor - 1) * layouts.length + position + 1),
+						layoutId: layout._id,
+					},
+				},
+				{ upsert: true },
+			);
+		}
+	}
+	console.log(`Layouts: ${await layoutModel.countDocuments()}, apartments: ${await apartmentModel.countDocuments()}`);
+}
+
+seed()
+	.catch((err) => {
+		console.error('Seed failed:', err.message);
+		process.exitCode = 1;
+	})
+	.finally(() => mongoose.disconnect());

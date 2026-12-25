@@ -1,0 +1,23 @@
+{
+	"$schema": "https://json.schemastore.org/nest-cli",
+	"collection": "@nestjs/schematics",
+	"sourceRoot": "apps/iros-api/src",
+	"compilerOptions": {
+		"deleteOutDir": true,
+		"webpack": true,
+		"tsConfigPath": "apps/iros-api/tsconfig.app.json"
+	},
+	"monorepo": true,
+	"root": "apps/iros-api",
+	"projects": {
+		"iros-api": {
+			"type": "application",
+			"root": "apps/iros-api",
+			"entryFile": "main",
+			"sourceRoot": "apps/iros-api/src",
+			"compilerOptions": {
+				"tsConfigPath": "apps/iros-api/tsconfig.app.json"
+			}
+		}
+	}
+}
