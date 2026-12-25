@@ -10,6 +10,7 @@ export enum Message {
 	BLOCKED_USER = 'You have been blocked!',
 	WRONG_NICK_OR_PASSWORD = 'Wrong nick or password!',
 	TOO_MANY_REQUESTS = 'Too many requests, please try again later!',
+	NOT_ALLOWED_REQUEST = 'Not Allowed Request!',
 	NOT_AUTHENTICATED = 'You are not authenticated, please login first!',
 	ONLY_SPECIFIC_ROLES_ALLOWED = 'Allowed only for members with specific roles!',
 }

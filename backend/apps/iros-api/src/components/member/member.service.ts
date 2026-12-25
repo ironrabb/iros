@@ -1,9 +1,17 @@
-import { BadRequestException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+	BadRequestException,
+	ForbiddenException,
+	Injectable,
+	NotFoundException,
+	UnauthorizedException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { Member } from '../../libs/dto/member/member';
+import { Model, ObjectId } from 'mongoose';
+import { OrdinaryInquiry } from '../../libs/dto/common.input';
+import { Member, Members } from '../../libs/dto/member/member';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input';
-import { Message } from '../../libs/enums/common.enum';
+import { MemberUpdate } from '../../libs/dto/member/member.update';
+import { Direction, Message } from '../../libs/enums/common.enum';
 import { MemberStatus, MemberType } from '../../libs/enums/member.enum';
 import { AuthService } from '../auth/auth.service';
 
@@ -43,5 +51,34 @@ export class MemberService {
 
 		member.accessToken = await this.authService.createToken(member);
 		return member;
+	}
+
+	public async getAllMembersByAdmin({ page, limit }: OrdinaryInquiry): Promise<Members> {
+		const [list, total] = await Promise.all([
+			this.memberModel
+				.find()
+				.sort({ createdAt: Direction.DESC, _id: Direction.DESC })
+				.skip((page - 1) * limit)
+				.limit(limit)
+				.exec(),
+			this.memberModel.countDocuments().exec(),
+		]);
+		return { list, metaCounter: [{ total }] };
+	}
+
+	public async updateMemberByAdmin(adminId: ObjectId, { _id, ...update }: MemberUpdate): Promise<Member> {
+		// Admins cannot change themselves, so at least one active admin always remains
+		if (String(_id) === String(adminId)) throw new ForbiddenException(Message.NOT_ALLOWED_REQUEST);
+
+		let result: Member;
+		try {
+			// runValidators: an explicit null must not erase the role or the status
+			result = await this.memberModel.findByIdAndUpdate(_id, update, { new: true, runValidators: true }).exec();
+		} catch (err: any) {
+			console.log('Error, Service.model:', err.message);
+			throw new BadRequestException(err.code === 11000 ? Message.USED_MEMBER_NICK : Message.UPDATE_FAILED);
+		}
+		if (!result) throw new NotFoundException(Message.NO_DATA_FOUND);
+		return result;
 	}
 }

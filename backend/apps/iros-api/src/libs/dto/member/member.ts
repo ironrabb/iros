@@ -1,5 +1,6 @@
 import { Field, ObjectType } from '@nestjs/graphql';
 import { ObjectId } from 'mongoose';
+import { TotalCounter } from '../apartment/apartment';
 import { MemberStatus, MemberType } from '../../enums/member.enum';
 
 @ObjectType()
@@ -20,4 +21,16 @@ export class Member {
 
 	@Field(() => String, { nullable: true })
 	accessToken?: string;
+
+	@Field(() => Date)
+	createdAt: Date;
+}
+
+@ObjectType()
+export class Members {
+	@Field(() => [Member])
+	list: Member[];
+
+	@Field(() => [TotalCounter], { nullable: true })
+	metaCounter: TotalCounter[];
 }
