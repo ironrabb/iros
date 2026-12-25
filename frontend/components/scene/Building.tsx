@@ -1,11 +1,12 @@
 import { DoubleSide } from "three";
 import {
+  BALCONY_DEPTH,
+  balconyPosition,
   BUILDING_DEPTH,
   BUILDING_HEIGHT,
   BUILDING_WIDTH,
   FLOOR_HEIGHT,
   FLOORS,
-  floorY,
   LOBBY_HEIGHT,
   noise,
 } from "@/libs/building";
@@ -20,7 +21,7 @@ const PODIUM_WIDTH = 38;
 const PODIUM_DEPTH = 30;
 
 const glassOutline = roundedOutline(BUILDING_WIDTH, BUILDING_DEPTH, 3);
-const balconyOutline = roundedOutline(BUILDING_WIDTH + 4.4, BUILDING_DEPTH + 4.4, 5);
+const balconyOutline = roundedOutline(BUILDING_WIDTH + BALCONY_DEPTH * 2, BUILDING_DEPTH + BALCONY_DEPTH * 2, 5);
 const podiumOutline = roundedOutline(PODIUM_WIDTH, PODIUM_DEPTH, 3);
 
 const glassWall = wallGeometry(glassOutline, FLOORS * FLOOR_HEIGHT);
@@ -52,7 +53,7 @@ const parapets = [
 ].map((parts) => parts.map(([from, to]) => bandGeometry(balconyOutline, from, to, 0.25, 1.05)));
 
 const balconies: Instance[] = Array.from({ length: FLOORS }, (_, index) => ({
-  position: [Math.sin(index * 1.9) * 0.9, floorY(index + 1), Math.cos(index * 2.3) * 0.7],
+  position: balconyPosition(index + 1),
 }));
 const balconyLights: Instance[] = balconies.map(({ position: [x, y, z] }) => ({ position: [x, y - 0.09, z] }));
 

@@ -28,6 +28,20 @@ body {
   cursor: grabbing;
 }
 
+.floor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.25rem 0.9rem;
+  border: 1px solid var(--blue);
+  border-radius: 2rem;
+  background: rgb(11 13 26 / 85%);
+  white-space: nowrap;
+  /* Hidden until the scene puts it next to the floor */
+  transform: translateX(-100vw);
+  pointer-events: none;
+}
+
 header {
   position: fixed;
   inset: 0 0 auto;
