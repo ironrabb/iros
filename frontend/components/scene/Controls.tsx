@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { MathUtils, type PerspectiveCamera, Spherical, Vector3 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { floorY } from "@/libs/building";
+import type { PlacedApartment } from "@/libs/floorPlan";
 
 const FLIGHT_SECONDS = 1.3;
 /** The same width as in globals.css: below it the floor panel lies at the bottom, above it at the right */
@@ -18,8 +19,13 @@ interface Flight {
   toTarget: Vector3;
 }
 
-/** Turns and zooms the camera around the building or, when a floor is open, above its rooms */
-export default function Controls({ floor }: { floor: number | null }) {
+interface ControlsProps {
+  floor: number | null;
+  apartment: PlacedApartment | null;
+}
+
+/** Turns and zooms the camera around the building, above an open floor or above one apartment */
+export default function Controls({ floor, apartment }: ControlsProps) {
   const get = useThree((state) => state.get);
   const size = useThree((state) => state.size);
   const isPortrait = size.width < size.height;
@@ -51,9 +57,10 @@ export default function Controls({ floor }: { floor: number | null }) {
 
     if (floor) {
       const freeWidth = size.width > PANEL_BELOW ? size.width - PANEL_WIDTH : size.width;
-      distance = Math.max(36, 17 / (Math.tan(MathUtils.degToRad(22.5)) * (freeWidth / size.height)));
-      target.set(0, floorY(floor), 0);
-      direction.set(distance, 0.82, direction.theta);
+      const aspect = Math.min(freeWidth / size.height, 1);
+      distance = (apartment?.radius ?? 15) / (Math.tan(MathUtils.degToRad(22.5)) * aspect);
+      target.set(apartment?.center.x ?? 0, floorY(floor), apartment?.center.z ?? 0);
+      direction.set(distance, apartment ? 0.65 : 0.82, direction.theta);
     } else {
       // Further away on narrow screens to fit below the header
       distance = isPortrait ? 125.6 : 104.7;
@@ -64,13 +71,13 @@ export default function Controls({ floor }: { floor: number | null }) {
     // Keep the camera above the ground, outside the building and inside the ring of city buildings
     controls.minPolarAngle = floor ? 0.1 : 0.9;
     controls.maxPolarAngle = floor ? 1.3 : 1.78;
-    controls.minDistance = floor ? 9 : 50;
-    controls.maxDistance = floor ? Math.min(distance * 1.4, 130) : 130;
+    controls.minDistance = floor ? 6 : 50;
+    controls.maxDistance = floor ? Math.min(Math.max(distance, 40) * 1.4, 130) : 130;
     // Inside, zooming goes to the room under the pointer
     controls.zoomToCursor = Boolean(floor);
     controls.enablePan = Boolean(floor);
     controls.maxTargetRadius = floor ? 13 : Infinity;
-    controls.cursor.copy(target);
+    controls.cursor.set(0, target.y, 0);
     controls.enabled = false;
 
     const skipFlight = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -81,7 +88,7 @@ export default function Controls({ floor }: { floor: number | null }) {
       fromTarget: controls.target.clone(),
       toTarget: target,
     };
-  }, [get, floor, isPortrait]);
+  }, [get, floor, apartment, isPortrait]);
 
   useFrame((state, delta) => {
     const controls = controlsRef.current;

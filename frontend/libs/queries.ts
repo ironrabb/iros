@@ -16,6 +16,7 @@ export interface LayoutRoom {
 export interface FloorApartment {
   _id: string;
   apartmentNumber: number;
+  apartmentStatus: ApartmentStatus;
   layoutData: { layoutRooms: LayoutRoom[] };
 }
 
@@ -53,6 +54,7 @@ export const GET_FLOOR_ROOMS: TypedDocumentNode<{ getApartments: { list: FloorAp
       list {
         _id
         apartmentNumber
+        apartmentStatus
         layoutData {
           _id
           layoutRooms {

@@ -10,11 +10,22 @@ const floors = Array.from({ length: FLOORS }, (_, index) => FLOORS - index);
 
 export default function BuildingView() {
   const [floor, setFloor] = useState<number | null>(null);
+  const [apartmentId, setApartmentId] = useState<string | null>(null);
+
+  const selectFloor = (next: number | null) => {
+    setFloor(next);
+    setApartmentId(null);
+  };
 
   return (
     <main>
       <div className="scene">
-        <SceneLoader selected={floor} onSelect={setFloor} />
+        <SceneLoader
+          selected={floor}
+          onSelect={selectFloor}
+          apartmentId={apartmentId}
+          onSelectApartment={setApartmentId}
+        />
       </div>
       <header>
         <h1>IROS</h1>
@@ -23,7 +34,7 @@ export default function BuildingView() {
         <select
           aria-label="Choose a floor"
           value={floor ?? ""}
-          onChange={(event) => setFloor(Number(event.target.value) || null)}
+          onChange={(event) => selectFloor(Number(event.target.value) || null)}
         >
           <option value="">Choose a floor</option>
           {floors.map((number) => (
@@ -33,7 +44,14 @@ export default function BuildingView() {
           ))}
         </select>
       </header>
-      {floor && <FloorPanel floor={floor} onClose={() => setFloor(null)} />}
+      {floor && (
+        <FloorPanel
+          floor={floor}
+          apartmentId={apartmentId}
+          onSelect={setApartmentId}
+          onClose={() => selectFloor(null)}
+        />
+      )}
     </main>
   );
 }

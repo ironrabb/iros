@@ -1,4 +1,3 @@
-import { useQuery } from "@apollo/client/react";
 import { useEffect, useMemo } from "react";
 import {
   BufferGeometry,
@@ -8,7 +7,6 @@ import {
   Shape,
   ShapeGeometry,
   SphereGeometry,
-  type Vector2,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import {
@@ -19,20 +17,18 @@ import {
   ROOM_FLOOR,
   WALL_CUT,
 } from "@/libs/building";
-import { buildWalls, isCore, type PlacedApartment, placeApartments } from "@/libs/floorPlan";
+import { buildWalls, glassOutline, isCore, type PlacedApartment } from "@/libs/floorPlan";
 import { type Furniture, furnishFloor } from "@/libs/furniture";
-import { bandGeometry, roundedOutline, wallGeometry } from "@/libs/geometry";
-import { GET_FLOOR_ROOMS } from "@/libs/queries";
+import { bandGeometry, wallGeometry } from "@/libs/geometry";
 import { paintTexture } from "@/libs/textures";
 import Instances, { type Instance } from "./Instances";
 
 const WALL = 0.16;
 const PIXELS = 64;
 
-const outline = roundedOutline(BUILDING_WIDTH, BUILDING_DEPTH, 3);
-const glassGeometry = wallGeometry(outline, WALL_CUT);
-const frameGeometry = bandGeometry(outline, 0, 0.9999, 0.14, 0.1);
-const floorGeometry = new ShapeGeometry(new Shape(outline as Vector2[])).rotateX(-Math.PI / 2);
+const glassGeometry = wallGeometry(glassOutline, WALL_CUT);
+const frameGeometry = bandGeometry(glassOutline, 0, 0.9999, 0.14, 0.1);
+const floorGeometry = new ShapeGeometry(new Shape(glassOutline)).rotateX(-Math.PI / 2);
 const cushionGeometry = new RoundedBoxGeometry(1, 1, 1, 3, 0.16);
 const leafGeometry = new SphereGeometry(1, 8, 6).scale(0.13, 0.42, 0.03).translate(0, 0.42, 0);
 
@@ -55,7 +51,7 @@ function arcGeometry(inner: number, outer: number, height: number): BufferGeomet
 const sofaSeat = arcGeometry(1.05, 1.85, 0.42);
 const sofaBack = arcGeometry(1.72, 1.9, 0.78);
 
-const posts: Instance[] = outline
+const posts: Instance[] = glassOutline
   .filter((_, index) => index % 4 === 0)
   .map(({ x, y }) => ({ position: [x, WALL_CUT / 2, y], scale: [0.09, WALL_CUT, 0.09] }));
 
@@ -115,14 +111,16 @@ function paintFloor(apartments: PlacedApartment[], { lamps }: Furniture) {
   });
 }
 
-/** Rooms and furniture of one floor, seen from above without the ceiling */
-export default function FloorInterior({ floor }: { floor: number }) {
-  const { data } = useQuery(GET_FLOOR_ROOMS, { variables: { floor } });
-  const list = data?.getApartments.list;
+interface FloorInteriorProps {
+  floor: number;
+  apartments: PlacedApartment[] | null;
+  children?: React.ReactNode;
+}
 
+/** Rooms and furniture of one floor, seen from above without the ceiling */
+export default function FloorInterior({ floor, apartments, children }: FloorInteriorProps) {
   const plan = useMemo(() => {
-    if (!list) return null;
-    const apartments = placeApartments(list);
+    if (!apartments) return null;
     const furniture = furnishFloor(apartments);
     const { walls, doors } = buildWalls(apartments);
     const wallItems = (y: number, height: number, extra: number): Instance[] =>
@@ -141,7 +139,7 @@ export default function FloorInterior({ floor }: { floor: number }) {
       })),
       texture: paintFloor(apartments, furniture),
     };
-  }, [list]);
+  }, [apartments]);
 
   useEffect(() => () => plan?.texture.dispose(), [plan]);
 
@@ -235,6 +233,7 @@ export default function FloorInterior({ floor }: { floor: number }) {
           <meshLambertMaterial color="#23252e" />
         </mesh>
       ))}
+      {children}
     </group>
   );
 }

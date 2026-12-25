@@ -45,7 +45,9 @@ body {
 header {
   position: fixed;
   inset: 0 0 auto;
-  padding: 1.25rem 1.5rem;
+  padding: 1.25rem 1.5rem 2.5rem;
+  /* Keeps the text readable above bright rooms */
+  background: linear-gradient(rgb(11 13 26 / 85%), rgb(11 13 26 / 60%) 60%, transparent);
   pointer-events: none;
 }
 
@@ -107,17 +109,50 @@ select {
   list-style: none;
 }
 
-.panel li {
+.panel li button {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 0.25rem 1rem;
-  padding: 0.75rem 0;
+  width: 100%;
+  padding: 0.75rem 0.5rem;
+  border: 0;
   border-top: 1px solid rgb(232 234 246 / 15%);
+  background: none;
+  text-align: left;
 }
 
-.panel li strong {
-  color: inherit;
+.panel li button:hover {
+  background: rgb(46 200 255 / 12%);
+}
+
+.number {
   font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.back {
+  min-height: 2.75rem;
+  margin: -0.6rem 0 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+}
+
+.panel dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem 1rem;
+  margin: 1rem 0 0;
+}
+
+.panel dt {
+  color: #a3a8c0;
+}
+
+.panel dd {
+  margin: 0;
+  text-align: right;
 }
 
 .close {
@@ -133,25 +168,14 @@ select {
 }
 
 .price {
-  text-align: right;
+  font-size: 1.25rem;
+  font-weight: 700;
 }
 
 .status {
   align-self: center;
   font-weight: 600;
   text-align: right;
-}
-
-.available {
-  color: #5fe39a;
-}
-
-.reserved {
-  color: #ffc85c;
-}
-
-.sold {
-  color: #a3a8c0;
 }
 
 @media (max-width: 700px) {
@@ -171,7 +195,7 @@ select {
     transform: none;
   }
 
-  .panel li {
-    padding: 0.5rem 0;
+  .panel li button {
+    padding: 0.5rem;
   }
 }

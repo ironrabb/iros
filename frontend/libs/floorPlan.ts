@@ -1,5 +1,7 @@
+import { Vector2 } from "three";
 import { BUILDING_DEPTH, BUILDING_WIDTH } from "./building";
-import type { FloorApartment, LayoutRoom, RoomType } from "./queries";
+import { roundedOutline } from "./geometry";
+import type { ApartmentStatus, FloorApartment, LayoutRoom, RoomType } from "./queries";
 
 /** Corner of an apartment on the floor. Turned apartments have their windows at the front of the building. */
 interface Place {
@@ -17,6 +19,14 @@ const PLACES: Record<number, Place> = {
 };
 
 export interface PlacedApartment {
+  id: string;
+  number: number;
+  status: ApartmentStatus;
+  center: { x: number; z: number };
+  /** Distance from the center to the corners */
+  radius: number;
+  /** Border of the apartment, rounded where it lies at a corner of the building. y is depth. */
+  outline: Vector2[];
   rooms: LayoutRoom[];
   turned: boolean;
   toFloor: (x: number, z: number) => [x: number, z: number];
@@ -41,17 +51,48 @@ const CORRIDOR = "corridor";
 const CORE = "core";
 const OPEN_ROOMS: RoomType[] = ["LIVING_ROOM", "HALL"];
 
+export const glassOutline = roundedOutline(BUILDING_WIDTH, BUILDING_DEPTH, 3);
+
+/** Part of the building between two corners of an apartment */
+function cutOutline([x1, z1]: [number, number], [x2, z2]: [number, number]): Vector2[] {
+  const [left, right] = [Math.min(x1, x2), Math.max(x1, x2)];
+  const [back, front] = [Math.min(z1, z2), Math.max(z1, z2)];
+  const corners = [left, right].flatMap((x) => [back, front].map((z) => new Vector2(x, z)));
+  const isBuildingCorner = ({ x, y }: Vector2) =>
+    Math.abs(x) === BUILDING_WIDTH / 2 && Math.abs(y) === BUILDING_DEPTH / 2;
+  const points = [
+    ...corners.filter((corner) => !isBuildingCorner(corner)),
+    ...glassOutline.filter(({ x, y }) => x > left && x < right && y > back && y < front),
+  ];
+  // The shape is convex, so its border goes around the middle. The same direction as in roundedOutline.
+  const middle = new Vector2((left + right) / 2, (back + front) / 2);
+  return points.sort((a, b) => angle(a, middle) - angle(b, middle));
+}
+
+const angle = (point: Vector2, middle: Vector2) => Math.atan2(point.y - middle.y, point.x - middle.x);
+
 export const isCore = (x: number, z: number) => x > -3 && x < 6 && z < -2;
 
 export function placeApartments(apartments: FloorApartment[]): PlacedApartment[] {
-  return apartments.flatMap(({ apartmentNumber, layoutData }) => {
+  return apartments.flatMap(({ _id, apartmentNumber, apartmentStatus, layoutData }) => {
     const place = PLACES[apartmentNumber % 100];
     if (!place) return [];
     const sign = place.turned ? -1 : 1;
+    const toFloor = (x: number, z: number): [number, number] => [place.x + sign * x, place.z + sign * z];
+    const rooms = layoutData.layoutRooms;
+    const width = Math.max(...rooms.map((room) => room.x + room.width));
+    const depth = Math.max(...rooms.map((room) => room.z + room.depth));
+    const [x, z] = toFloor(width / 2, depth / 2);
     return {
-      rooms: layoutData.layoutRooms,
+      id: _id,
+      number: apartmentNumber,
+      status: apartmentStatus,
+      center: { x, z },
+      radius: Math.hypot(width, depth) / 2,
+      outline: cutOutline(toFloor(0, 0), toFloor(width, depth)),
+      rooms,
       turned: place.turned,
-      toFloor: (x: number, z: number): [number, number] => [place.x + sign * x, place.z + sign * z],
+      toFloor,
     };
   });
 }

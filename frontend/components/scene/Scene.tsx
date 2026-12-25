@@ -1,7 +1,11 @@
 "use client";
 
+import { skipToken, useQuery } from "@apollo/client/react";
 import { Canvas } from "@react-three/fiber";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { placeApartments } from "@/libs/floorPlan";
+import { GET_FLOOR_ROOMS } from "@/libs/queries";
+import ApartmentPicker from "./ApartmentPicker";
 import Building from "./Building";
 import Controls from "./Controls";
 import FloorInterior from "./FloorInterior";
@@ -22,11 +26,18 @@ const surroundings = (
 interface SceneProps {
   selected: number | null;
   onSelect: (floor: number | null) => void;
+  apartmentId: string | null;
+  onSelectApartment: (apartmentId: string | null) => void;
 }
 
-export default function Scene({ selected, onSelect }: SceneProps) {
+export default function Scene({ selected, onSelect, apartmentId, onSelectApartment }: SceneProps) {
   const [hovered, setHovered] = useState<number | null>(null);
   const labelRef = useRef<HTMLParagraphElement>(null);
+
+  const { data } = useQuery(GET_FLOOR_ROOMS, selected ? { variables: { floor: selected } } : skipToken);
+  const list = data?.getApartments.list;
+  const apartments = useMemo(() => (list ? placeApartments(list) : null), [list]);
+  const apartment = apartments?.find(({ id }) => id === apartmentId) ?? null;
 
   const selectFloor = (floor: number | null) => {
     setHovered(null);
@@ -41,9 +52,10 @@ export default function Scene({ selected, onSelect }: SceneProps) {
         dpr={[1, 2]}
         camera={{ fov: 45, near: 1, far: 400 }}
         role="img"
+        onPointerMissed={() => onSelectApartment(null)}
         aria-label="20-floor building on an evening street"
       >
-        <Controls floor={selected} />
+        <Controls floor={selected} apartment={apartment} />
         {surroundings}
         {/* Outside, the warm ground color imitates the light that shines up on the balconies */}
         <hemisphereLight
@@ -54,7 +66,11 @@ export default function Scene({ selected, onSelect }: SceneProps) {
         {!selected && <directionalLight position={[70, 60, 60]} intensity={0.8} color="#cdd5ff" />}
         <Building openFloor={selected} />
         {selected ? (
-          <FloorInterior floor={selected} />
+          <FloorInterior floor={selected} apartments={apartments}>
+            {apartments && (
+              <ApartmentPicker apartments={apartments} selected={apartmentId} onSelect={onSelectApartment} />
+            )}
+          </FloorInterior>
         ) : (
           <FloorPicker floor={hovered} labelRef={labelRef} onHover={setHovered} onSelect={selectFloor} />
         )}
