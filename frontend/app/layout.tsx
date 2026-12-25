@@ -9,7 +9,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="uz">
+    // Browser extensions add attributes to <html> before React starts, which is harmless
+    <html lang="uz" suppressHydrationWarning>
       <body>
         <Providers>{children}</Providers>
       </body>
