@@ -1,14 +1,18 @@
-import { Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { InquiryService } from './inquiry.service';
+import { Inquiry } from '../../libs/dto/inquiry/inquiry';
+import { InquiryInput } from '../../libs/dto/inquiry/inquiry.input';
+import { shapeIntoMongoObjectId } from '../../libs/config';
 
 @Resolver()
 export class InquiryResolver {
 	constructor(private readonly inquiryService: InquiryService) {}
 
-	@Mutation(() => String)
-	public async createInquiry(): Promise<string> {
+	@Mutation(() => Inquiry)
+	public async createInquiry(@Args('input') input: InquiryInput): Promise<Inquiry> {
 		console.log('Mutation: createInquiry');
-		return await this.inquiryService.createInquiry();
+		input.apartmentId = shapeIntoMongoObjectId(input.apartmentId);
+		return await this.inquiryService.createInquiry(input);
 	}
 
 	/** ADMIN **/

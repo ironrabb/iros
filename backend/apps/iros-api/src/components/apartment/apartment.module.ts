@@ -7,5 +7,6 @@ import ApartmentSchema from '../../schemas/Apartment.model';
 @Module({
 	imports: [MongooseModule.forFeature([{ name: 'Apartment', schema: ApartmentSchema }])],
 	providers: [ApartmentResolver, ApartmentService],
+	exports: [ApartmentService],
 })
 export class ApartmentModule {}
