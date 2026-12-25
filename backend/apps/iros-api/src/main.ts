@@ -12,7 +12,7 @@ async function bootstrap() {
 	// The GraphQL playground loads scripts from a CDN, which the default policy blocks
 	app.use(helmet({ contentSecurityPolicy: isProduction }));
 	app.useGlobalPipes(new ValidationPipe());
-	app.enableCors({ origin: origin || 'http://localhost:5173' });
+	app.enableCors({ origin: origin || 'http://localhost:3000' });
 	await app.listen(process.env.PORT_API ?? 3000);
 }
 bootstrap();

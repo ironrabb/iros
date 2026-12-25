@@ -1,0 +1,42 @@
+:root {
+  --background: #0b0d1a;
+  --text: #e8eaf6;
+  --red: #ff2e4d;
+  --blue: #2ec8ff;
+
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+  background: var(--background);
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(4rem, 18vw, 9rem);
+  letter-spacing: 0.1em;
+  text-indent: 0.1em;
+  text-shadow:
+    0 0 12px var(--red),
+    0 0 48px var(--red);
+}
+
+p {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+strong {
+  color: var(--blue);
+}
