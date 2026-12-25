@@ -1,25 +1,25 @@
-import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { GqlExecutionContext } from '@nestjs/graphql';
+import { AuthGuard } from './auth.guard';
 import { AuthService } from '../auth.service';
 import { Message } from '../../../libs/enums/common.enum';
 import { MemberType } from '../../../libs/enums/member.enum';
 
 @Injectable()
-export class RolesGuard implements CanActivate {
+export class RolesGuard extends AuthGuard {
 	constructor(
 		private readonly reflector: Reflector,
-		private readonly authService: AuthService,
-	) {}
+		authService: AuthService,
+	) {
+		super(authService);
+	}
 
 	async canActivate(context: ExecutionContext): Promise<boolean> {
+		await super.canActivate(context);
 		const roles = this.reflector.get<MemberType[]>('roles', context.getHandler()) ?? [];
 		const { req } = GqlExecutionContext.create(context).getContext();
-		const [type, token] = req.headers.authorization?.split(' ') ?? [];
-		if (type !== 'Bearer' || !token) throw new UnauthorizedException(Message.NOT_AUTHENTICATED);
-
-		const member = await this.authService.verifyToken(token);
-		if (!roles.includes(member.memberType)) throw new ForbiddenException(Message.ONLY_SPECIFIC_ROLES_ALLOWED);
+		if (!roles.includes(req.authMember.memberType)) throw new ForbiddenException(Message.ONLY_SPECIFIC_ROLES_ALLOWED);
 		return true;
 	}
 }
