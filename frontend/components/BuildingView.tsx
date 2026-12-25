@@ -1,8 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useMember } from "@/libs/auth";
 import { FLOORS } from "@/libs/building";
+import AccountMenu from "./AccountMenu";
 import ApartmentSummary from "./ApartmentSummary";
+import AuthDialog from "./AuthDialog";
+import FavoritesPanel from "./FavoritesPanel";
 import FloorPanel from "./FloorPanel";
 import SceneLoader from "./scene/SceneLoader";
 
@@ -12,10 +16,17 @@ export default function BuildingView() {
   const [floor, setFloor] = useState<number | null>(null);
   const [apartmentId, setApartmentId] = useState<string | null>(null);
 
-  const selectFloor = (next: number | null) => {
-    setFloor(next);
-    setApartmentId(null);
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
+  const member = useMember();
+
+  const show = (nextFloor: number | null, nextApartmentId: string | null) => {
+    setFloor(nextFloor);
+    setApartmentId(nextApartmentId);
+    setIsFavoritesOpen(false);
   };
+  const selectFloor = (next: number | null) => show(next, null);
+  const selectApartment = (next: string | null) => show(floor, next);
 
   return (
     <main>
@@ -24,7 +35,7 @@ export default function BuildingView() {
           selected={floor}
           onSelect={selectFloor}
           apartmentId={apartmentId}
-          onSelectApartment={setApartmentId}
+          onSelectApartment={selectApartment}
         />
       </div>
       <header>
@@ -43,15 +54,25 @@ export default function BuildingView() {
             </option>
           ))}
         </select>
+        <AccountMenu onSignIn={() => setIsAuthOpen(true)} onFavorites={() => setIsFavoritesOpen(true)} />
       </header>
-      {floor && (
-        <FloorPanel
-          floor={floor}
-          apartmentId={apartmentId}
-          onSelect={setApartmentId}
-          onClose={() => selectFloor(null)}
+      {isFavoritesOpen && member ? (
+        <FavoritesPanel
+          onSelect={(apartment) => show(apartment.apartmentFloor, apartment._id)}
+          onClose={() => setIsFavoritesOpen(false)}
         />
+      ) : (
+        floor && (
+          <FloorPanel
+            floor={floor}
+            apartmentId={apartmentId}
+            onSelect={selectApartment}
+            onSignIn={() => setIsAuthOpen(true)}
+            onClose={() => selectFloor(null)}
+          />
+        )
       )}
+      {isAuthOpen && <AuthDialog onClose={() => setIsAuthOpen(false)} />}
     </main>
   );
 }

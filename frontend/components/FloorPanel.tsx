@@ -1,23 +1,21 @@
 import { useQuery } from "@apollo/client/react";
-import { formatBedrooms, formatPrice, STATUS_COLORS, STATUS_LABELS } from "@/libs/apartments";
-import { type ApartmentStatus, GET_APARTMENTS } from "@/libs/queries";
+import { formatBedrooms, formatPrice } from "@/libs/apartments";
+import { GET_APARTMENTS } from "@/libs/queries";
+import ApartmentList from "./ApartmentList";
 import ContactForm from "./ContactForm";
+import FavoriteButton from "./FavoriteButton";
+import Status from "./Status";
 
 interface FloorPanelProps {
   floor: number;
   apartmentId: string | null;
   onSelect: (apartmentId: string | null) => void;
+  onSignIn: () => void;
   onClose: () => void;
 }
 
-const Status = ({ status }: { status: ApartmentStatus }) => (
-  <span className="status" style={{ color: STATUS_COLORS[status] }}>
-    {STATUS_LABELS[status]}
-  </span>
-);
-
 /** Apartments of the floor or, when one is chosen, its details */
-export default function FloorPanel({ floor, apartmentId, onSelect, onClose }: FloorPanelProps) {
+export default function FloorPanel({ floor, apartmentId, onSelect, onSignIn, onClose }: FloorPanelProps) {
   const { data, error } = useQuery(GET_APARTMENTS);
   const apartments = data?.getApartments.list.filter((apartment) => apartment.apartmentFloor === floor);
   const chosen = apartments?.find((apartment) => apartment._id === apartmentId);
@@ -31,7 +29,7 @@ export default function FloorPanel({ floor, apartmentId, onSelect, onClose }: Fl
 
       {chosen ? (
         <>
-          <button type="button" className="back" onClick={() => onSelect(null)}>
+          <button type="button" className="link" onClick={() => onSelect(null)}>
             ← Floor {floor}
           </button>
           <h2>Apartment {chosen.apartmentNumber}</h2>
@@ -47,25 +45,13 @@ export default function FloorPanel({ floor, apartmentId, onSelect, onClose }: Fl
             <dt>Price</dt>
             <dd className="price">{formatPrice(chosen.apartmentPrice)}</dd>
           </dl>
+          <FavoriteButton apartmentId={chosen._id} onSignIn={onSignIn} />
           {chosen.apartmentStatus !== "SOLD" && <ContactForm key={chosen._id} apartmentId={chosen._id} />}
         </>
       ) : (
         <>
           <h2>Floor {floor}</h2>
-          <ul>
-            {apartments?.map(({ _id, apartmentNumber, apartmentPrice, apartmentStatus, layoutData }) => (
-              <li key={_id}>
-                <button type="button" onClick={() => onSelect(_id)}>
-                  <span className="number">{apartmentNumber}</span>
-                  <Status status={apartmentStatus} />
-                  <span>
-                    {layoutData.layoutSquare} m², {formatBedrooms(layoutData.layoutBedrooms)}
-                  </span>
-                  <span>{formatPrice(apartmentPrice)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          {apartments && <ApartmentList apartments={apartments} onSelect={({ _id }) => onSelect(_id)} />}
         </>
       )}
     </aside>

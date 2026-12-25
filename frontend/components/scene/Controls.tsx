@@ -64,7 +64,7 @@ export default function Controls({ floor, apartment }: ControlsProps) {
     } else {
       // Further away on narrow screens to fit below the header
       distance = isPortrait ? 125.6 : 104.7;
-      target.set(0, isPortrait ? 38 : 35, 0);
+      target.set(0, isPortrait ? 41 : 35, 0);
       direction.set(distance, isPortrait ? 1.755 : 1.763, direction.theta);
     }
 
