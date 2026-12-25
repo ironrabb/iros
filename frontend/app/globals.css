@@ -14,22 +14,24 @@ body {
   margin: 0;
 }
 
-main {
-  min-height: 100dvh;
-  display: grid;
-  place-content: center;
-  gap: 1rem;
-  text-align: center;
+.scene {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(#070a18, #161b3c 45%, #2a2742 72%);
+}
+
+header {
+  position: fixed;
+  inset: 0 0 auto;
+  padding: 1.25rem 1.5rem;
+  pointer-events: none;
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(4rem, 18vw, 9rem);
+  font-size: 2rem;
   letter-spacing: 0.1em;
-  text-indent: 0.1em;
-  text-shadow:
-    0 0 12px var(--red),
-    0 0 48px var(--red);
+  text-shadow: 0 0 12px var(--red);
 }
 
 p {
