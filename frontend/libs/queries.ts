@@ -6,7 +6,9 @@ export interface Apartment {
   _id: string;
   apartmentNumber: number;
   apartmentFloor: number;
+  apartmentPrice: number;
   apartmentStatus: ApartmentStatus;
+  layoutData: { layoutSquare: number; layoutBedrooms: number };
 }
 
 export const GET_APARTMENTS: TypedDocumentNode<{ getApartments: { list: Apartment[] } }> = gql`
@@ -16,7 +18,12 @@ export const GET_APARTMENTS: TypedDocumentNode<{ getApartments: { list: Apartmen
         _id
         apartmentNumber
         apartmentFloor
+        apartmentPrice
         apartmentStatus
+        layoutData {
+          layoutSquare
+          layoutBedrooms
+        }
       }
     }
   }

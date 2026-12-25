@@ -1,4 +1,4 @@
-import { type ThreeEvent, useFrame } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import type { RefObject } from "react";
 import { AdditiveBlending, DoubleSide, MathUtils, Vector3 } from "three";
 import {
@@ -30,13 +30,12 @@ const labelPoint = new Vector3();
 interface FloorPickerProps {
   floor: number | null;
   labelRef: RefObject<HTMLElement | null>;
-  onChange: (floor: number | null) => void;
+  onHover: (floor: number | null) => void;
+  onSelect: (floor: number | null) => void;
 }
 
-/** Highlights the floor under the mouse, or the tapped floor on a touch screen */
-export default function FloorPicker({ floor, labelRef, onChange }: FloorPickerProps) {
-  const pick = (event: ThreeEvent<MouseEvent>) => onChange(floorAt(event.point.y));
-
+/** Highlights the given floor and reports which one is under the mouse, clicked or tapped */
+export default function FloorPicker({ floor, labelRef, onHover, onSelect }: FloorPickerProps) {
   // Keeps the label at the right edge of the floor while the building turns, but always on the screen
   useFrame(({ camera, size }) => {
     const label = labelRef.current;
@@ -60,10 +59,10 @@ export default function FloorPicker({ floor, labelRef, onChange }: FloorPickerPr
         position={[0, LOBBY_HEIGHT, 0]}
         visible={false}
         // A pressed button or finger means that the building is being turned
-        onPointerMove={(event) => event.buttons === 0 && pick(event)}
-        onPointerOut={() => onChange(null)}
-        onClick={(event) => event.delta < 6 && pick(event)}
-        onPointerMissed={() => onChange(null)}
+        onPointerMove={(event) => event.buttons === 0 && onHover(floorAt(event.point.y))}
+        onPointerOut={() => onHover(null)}
+        onClick={(event) => event.delta < 6 && onSelect(floorAt(event.point.y))}
+        onPointerMissed={() => onSelect(null)}
       />
       {floor && (
         <group position={balconyPosition(floor)}>

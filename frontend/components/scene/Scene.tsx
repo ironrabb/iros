@@ -22,8 +22,14 @@ const surroundings = (
   </>
 );
 
-export default function Scene() {
-  const [floor, setFloor] = useState<number | null>(null);
+interface SceneProps {
+  selected: number | null;
+  onSelect: (floor: number | null) => void;
+}
+
+export default function Scene({ selected, onSelect }: SceneProps) {
+  const [hovered, setHovered] = useState<number | null>(null);
+  const floor = hovered ?? selected;
   const labelRef = useRef<HTMLParagraphElement>(null);
 
   return (
@@ -36,7 +42,7 @@ export default function Scene() {
       >
         <Controls />
         {surroundings}
-        <FloorPicker floor={floor} labelRef={labelRef} onChange={setFloor} />
+        <FloorPicker floor={floor} labelRef={labelRef} onHover={setHovered} onSelect={onSelect} />
       </Canvas>
       {floor && (
         <p className="floor" ref={labelRef}>
