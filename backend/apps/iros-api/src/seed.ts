@@ -11,14 +11,28 @@ import { MemberType } from './libs/enums/member.enum';
 
 const FLOORS = 20;
 const PRICE_PER_SQUARE = 8_000_000;
+const BUILDING_WIDTH = 24;
+const BUILDING_DEPTH = 18;
 
 const { LIVING_ROOM, BEDROOM, KITCHEN, BATHROOM, HALL } = RoomType;
 type Room = [type: RoomType, x: number, z: number, width: number, depth: number];
 
-// One layout per position on the floor: A is x01, B is x02, C is x03, D is x04
-const layouts: { name: string; width: number; depth: number; rooms: Room[] }[] = [
+// One layout per position on the floor: A is x01, B is x02, C is x03, D is x04.
+// x and z are its first corner, measured from the middle of the building. Turned layouts face the front.
+const layouts: {
+	name: string;
+	x: number;
+	z: number;
+	turned: boolean;
+	width: number;
+	depth: number;
+	rooms: Room[];
+}[] = [
 	{
 		name: 'A',
+		x: 6,
+		z: -9,
+		turned: false,
 		width: 6,
 		depth: 6,
 		rooms: [
@@ -30,6 +44,9 @@ const layouts: { name: string; width: number; depth: number; rooms: Room[] }[] =
 	},
 	{
 		name: 'B',
+		x: -12,
+		z: -9,
+		turned: false,
 		width: 9,
 		depth: 7,
 		rooms: [
@@ -42,6 +59,9 @@ const layouts: { name: string; width: number; depth: number; rooms: Room[] }[] =
 	},
 	{
 		name: 'C',
+		x: 12,
+		z: 9,
+		turned: true,
 		width: 12,
 		depth: 7,
 		rooms: [
@@ -55,6 +75,9 @@ const layouts: { name: string; width: number; depth: number; rooms: Room[] }[] =
 	},
 	{
 		name: 'D',
+		x: 0,
+		z: 9,
+		turned: true,
 		width: 12,
 		depth: 9,
 		rooms: [
@@ -89,6 +112,23 @@ for (const { name, width, depth, rooms } of layouts) {
 	});
 }
 
+// Apartments must stay inside the building and must not cover each other
+const places = layouts.map(({ name, x, z, turned, width, depth }) => ({
+	name,
+	left: turned ? x - width : x,
+	right: turned ? x : x + width,
+	back: turned ? z - depth : z,
+	front: turned ? z : z + depth,
+}));
+places.forEach(({ name, left, right, back, front }, i) => {
+	const isInside = Math.max(-left, right) <= BUILDING_WIDTH / 2 && Math.max(-back, front) <= BUILDING_DEPTH / 2;
+	assert.ok(isInside, `Layout ${name}: outside the building`);
+	for (const other of places.slice(i + 1)) {
+		const isApart = right <= other.left || other.right <= left || front <= other.back || other.front <= back;
+		assert.ok(isApart, `Layouts ${name} and ${other.name} overlap`);
+	}
+});
+
 const demoStatus = (index: number): ApartmentStatus => {
 	if (index % 7 === 0) return ApartmentStatus.SOLD;
 	if (index % 5 === 0) return ApartmentStatus.RESERVED;
@@ -119,11 +159,14 @@ async function seed() {
 	const apartmentModel = mongoose.model('Apartment', ApartmentSchema);
 	await Promise.all([layoutModel.init(), apartmentModel.init()]);
 
-	for (const [position, { name, width, depth, rooms }] of layouts.entries()) {
+	for (const [position, { name, x, z, turned, width, depth, rooms }] of layouts.entries()) {
 		const layout = await layoutModel.findOneAndUpdate(
 			{ layoutName: name },
 			{
 				$set: {
+					layoutX: x,
+					layoutZ: z,
+					layoutTurned: turned,
 					layoutWidth: width,
 					layoutDepth: depth,
 					layoutSquare: width * depth,

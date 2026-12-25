@@ -40,6 +40,21 @@ const LayoutSchema = new Schema(
 			required: true,
 		},
 
+		layoutX: {
+			type: Number,
+			required: true,
+		},
+
+		layoutZ: {
+			type: Number,
+			required: true,
+		},
+
+		layoutTurned: {
+			type: Boolean,
+			required: true,
+		},
+
 		layoutRooms: {
 			type: [LayoutRoomSchema],
 			required: true,

@@ -41,6 +41,16 @@ export class Layout {
 	@Field(() => Int)
 	layoutBedrooms: number;
 
+	/** Place on the floor in metres from the middle of the building; turned layouts have x and z reversed **/
+	@Field(() => Number)
+	layoutX: number;
+
+	@Field(() => Number)
+	layoutZ: number;
+
+	@Field(() => Boolean)
+	layoutTurned: boolean;
+
 	@Field(() => [LayoutRoom])
 	layoutRooms: LayoutRoom[];
 }
