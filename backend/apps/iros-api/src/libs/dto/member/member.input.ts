@@ -1,5 +1,19 @@
 import { Field, InputType } from '@nestjs/graphql';
-import { IsNotEmpty, MaxLength } from 'class-validator';
+import { IsNotEmpty, Length, Matches, MaxLength } from 'class-validator';
+
+@InputType()
+export class MemberInput {
+	@IsNotEmpty()
+	@Length(3, 20)
+	@Matches(/^\w+$/, { message: 'memberNick can only contain latin letters, digits and _' })
+	@Field(() => String)
+	memberNick: string;
+
+	@IsNotEmpty()
+	@Length(8, 72) // bcrypt ignores everything after 72 bytes
+	@Field(() => String)
+	memberPassword: string;
+}
 
 @InputType()
 export class LoginInput {
@@ -9,7 +23,7 @@ export class LoginInput {
 	memberNick: string;
 
 	@IsNotEmpty()
-	@MaxLength(72) // bcrypt ignores everything after 72 bytes
+	@MaxLength(72)
 	@Field(() => String)
 	memberPassword: string;
 }
