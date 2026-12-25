@@ -11,11 +11,12 @@ interface FloorPanelProps {
   apartmentId: string | null;
   onSelect: (apartmentId: string | null) => void;
   onSignIn: () => void;
+  onWalk: () => void;
   onClose: () => void;
 }
 
 /** Apartments of the floor or, when one is chosen, its details */
-export default function FloorPanel({ floor, apartmentId, onSelect, onSignIn, onClose }: FloorPanelProps) {
+export default function FloorPanel({ floor, apartmentId, onSelect, onSignIn, onWalk, onClose }: FloorPanelProps) {
   const { data, error } = useQuery(GET_APARTMENTS);
   const apartments = data?.getApartments.list.filter((apartment) => apartment.apartmentFloor === floor);
   const chosen = apartments?.find((apartment) => apartment._id === apartmentId);
@@ -45,6 +46,9 @@ export default function FloorPanel({ floor, apartmentId, onSelect, onSignIn, onC
             <dt>Price</dt>
             <dd className="price">{formatPrice(chosen.apartmentPrice)}</dd>
           </dl>
+          <button type="button" className="primary" onClick={onWalk}>
+            Walk inside
+          </button>
           <FavoriteButton apartmentId={chosen._id} onSignIn={onSignIn} />
           {chosen.apartmentStatus !== "SOLD" && <ContactForm key={chosen._id} apartmentId={chosen._id} />}
         </>

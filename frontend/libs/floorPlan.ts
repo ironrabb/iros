@@ -85,8 +85,16 @@ const isOpen = (first: RoomType, second: RoomType) =>
   (OPEN_ROOMS.includes(first) && OPEN_ROOMS.includes(second)) ||
   [first, second].sort().join() === "KITCHEN,LIVING_ROOM";
 
+interface FloorWalls {
+  walls: Wall[];
+  /** Doors between rooms */
+  doors: Wall[];
+  /** Doors between apartments and the corridor */
+  entrances: Wall[];
+}
+
 /** Finds the inner walls and the doors of a floor on a grid of one metre. The outer walls are glass. */
-export function buildWalls(apartments: PlacedApartment[]): { walls: Wall[]; doors: Wall[] } {
+export function buildWalls(apartments: PlacedApartment[]): FloorWalls {
   const cells: string[][] = Array.from({ length: BUILDING_DEPTH }, (_, row) =>
     Array.from({ length: BUILDING_WIDTH }, (_, column) =>
       isCore(column + 0.5 - BUILDING_WIDTH / 2, row + 0.5 - BUILDING_DEPTH / 2) ? CORE : CORRIDOR,
@@ -119,12 +127,13 @@ export function buildWalls(apartments: PlacedApartment[]): { walls: Wall[]; door
   const border = (first: string, second: string) => borders.get([first, second].sort().join("|")) ?? [];
 
   const doors: Edge[] = [];
+  const entrances: Edge[] = [];
   const openings = new Set<Edge>();
   apartments.forEach(({ rooms, turned }, apartment) => {
     const id = (index: number) => `${apartment}:${index}`;
-    const addDoor = (edges: Edge[]) => {
+    const addDoor = (list: Edge[], edges: Edge[]) => {
       const door = edges[Math.floor(turned ? edges.length / 2 : (edges.length - 1) / 2)];
-      doors.push(door);
+      list.push(door);
       openings.add(door);
     };
     const halls = rooms.flatMap((room, index) => (room.roomType === "HALL" ? index : []));
@@ -136,10 +145,10 @@ export function buildWalls(apartments: PlacedApartment[]): { walls: Wall[]; door
       });
       if (room.roomType !== "BEDROOM" && room.roomType !== "BATHROOM") return;
       const hall = halls.find((candidate) => border(id(index), id(candidate)).length);
-      if (hall !== undefined) addDoor(border(id(index), id(hall)));
+      if (hall !== undefined) addDoor(doors, border(id(index), id(hall)));
     });
     const entrance = halls.find((hall) => border(id(hall), CORRIDOR).length);
-    if (entrance !== undefined) addDoor(border(id(entrance), CORRIDOR));
+    if (entrance !== undefined) addDoor(entrances, border(id(entrance), CORRIDOR));
   });
 
   const toWall = ({ line, at, alongX }: Edge, length = 1): Wall => {
@@ -164,5 +173,9 @@ export function buildWalls(apartments: PlacedApartment[]): { walls: Wall[]; door
     else runs.push({ edge, length: 1 });
   }
 
-  return { walls: runs.map(({ edge, length }) => toWall(edge, length)), doors: doors.map((edge) => toWall(edge)) };
+  return {
+    walls: runs.map(({ edge, length }) => toWall(edge, length)),
+    doors: doors.map((edge) => toWall(edge)),
+    entrances: entrances.map((edge) => toWall(edge)),
+  };
 }

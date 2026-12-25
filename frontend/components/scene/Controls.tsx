@@ -33,12 +33,14 @@ export default function Controls({ floor, apartment }: ControlsProps) {
   const flightRef = useRef<Flight>(null);
   /** 0 outside, 1 when the picture is fully moved aside for the floor panel */
   const shiftRef = useRef(0);
+  const isAfterWalk = useRef(floor !== null);
 
   useLayoutEffect(() => {
     const { camera, gl } = get();
-    camera.position.set(50, 15, 92);
     const controls = new OrbitControls(camera, gl.domElement);
-    controls.target.set(0, 35, 0);
+    // After a walk the flight starts from the eyes of the visitor
+    if (isAfterWalk.current) camera.getWorldDirection(controls.target).add(camera.position);
+    else controls.target.set(0, 35, 0);
     controls.enableDamping = true;
     controlsRef.current = controls;
     return () => {

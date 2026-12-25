@@ -230,6 +230,7 @@ select {
   background: none;
 }
 
+.primary + .favorite,
 .favorite + .primary {
   margin-top: 0.75rem;
 }
@@ -333,5 +334,86 @@ select {
 
   .panel li button {
     padding: 0.5rem;
+  }
+}
+
+.walk {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Hides the jump of the camera into the apartment */
+.walk::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--background);
+  animation: fade-out 0.6s ease-out 0.1s both;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.exit {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--blue);
+  border-radius: 0.5rem;
+  background: rgb(11 13 26 / 85%);
+  pointer-events: auto;
+}
+
+.walk p {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  padding: 0.4rem 1rem;
+  border-radius: 2rem;
+  background: rgb(11 13 26 / 75%);
+  font-size: 1rem;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.joystick {
+  position: absolute;
+  bottom: 4.5rem;
+  left: 1.5rem;
+  display: grid;
+  place-items: center;
+  width: 7.5rem;
+  height: 7.5rem;
+  border: 2px solid rgb(232 234 246 / 50%);
+  border-radius: 50%;
+  background: rgb(11 13 26 / 45%);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.joystick span {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+/* A mouse has the keyboard next to it, fingers need the joystick */
+@media (hover: hover) {
+  .joystick,
+  .walk .touch {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .walk .keys {
+    display: none;
   }
 }

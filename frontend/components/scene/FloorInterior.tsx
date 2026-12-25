@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react";
 import {
+  BackSide,
   BufferGeometry,
   DoubleSide,
   ExtrudeGeometry,
@@ -12,6 +13,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import {
   BUILDING_DEPTH,
   BUILDING_WIDTH,
+  CEILING,
   floorY,
   noise,
   ROOM_FLOOR,
@@ -24,6 +26,8 @@ import { paintTexture } from "@/libs/textures";
 import Instances, { type Instance } from "./Instances";
 
 const WALL = 0.16;
+// Walls end a little inside each other, two faces in one place would flicker
+const WALL_END = WALL - 0.01;
 const PIXELS = 64;
 
 const glassGeometry = wallGeometry(glassOutline, WALL_CUT);
@@ -51,9 +55,31 @@ function arcGeometry(inner: number, outer: number, height: number): BufferGeomet
 const sofaSeat = arcGeometry(1.05, 1.85, 0.42);
 const sofaBack = arcGeometry(1.72, 1.9, 0.78);
 
-const posts: Instance[] = glassOutline
-  .filter((_, index) => index % 4 === 0)
-  .map(({ x, y }) => ({ position: [x, WALL_CUT / 2, y], scale: [0.09, WALL_CUT, 0.09] }));
+const postsOf = (height: number): Instance[] =>
+  glassOutline
+    .filter((_, index) => index % 4 === 0)
+    .map(({ x, y }) => ({ position: [x, height / 2, y], scale: [0.09, height, 0.09] }));
+const cutPosts = postsOf(WALL_CUT);
+const fullPosts = postsOf(CEILING);
+
+// A little darker at the edges, like the soft shadows in the corners of a room
+const wallShade = paintTexture(128, 128, (context) => {
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, 128, 128);
+  const edges: [number, number, number, number][] = [
+    [0, 0, 0, 26],
+    [0, 128, 0, 92],
+    [0, 0, 12, 0],
+    [128, 0, 116, 0],
+  ];
+  for (const [x1, y1, x2, y2] of edges) {
+    const shade = context.createLinearGradient(x1, y1, x2, y2);
+    shade.addColorStop(0, "rgba(70, 50, 35, 0.32)");
+    shade.addColorStop(1, "rgba(70, 50, 35, 0)");
+    context.fillStyle = shade;
+    context.fillRect(0, 0, 128, 128);
+  }
+});
 
 const lightTarget = new Object3D();
 
@@ -114,32 +140,55 @@ function paintFloor(apartments: PlacedApartment[], { lamps }: Furniture) {
 interface FloorInteriorProps {
   floor: number;
   apartments: PlacedApartment[] | null;
+  /** Seen from inside: full walls, a ceiling and closed entrance doors */
+  isWalking: boolean;
   children?: React.ReactNode;
 }
 
 /** Rooms and furniture of one floor, seen from above without the ceiling */
-export default function FloorInterior({ floor, apartments, children }: FloorInteriorProps) {
+export default function FloorInterior({ floor, apartments, isWalking, children }: FloorInteriorProps) {
+  const height = isWalking ? CEILING : WALL_CUT;
+
   const plan = useMemo(() => {
     if (!apartments) return null;
     const furniture = furnishFloor(apartments);
-    const { walls, doors } = buildWalls(apartments);
+    const { walls, doors, entrances } = buildWalls(apartments);
+    const openDoors = isWalking ? doors : [...doors, ...entrances];
+    const allDoors = [...doors, ...entrances];
     const wallItems = (y: number, height: number, extra: number): Instance[] =>
       walls.map(({ x, z, length, alongX }) => ({
         position: [x, y + height / 2, z],
-        scale: alongX ? [length + WALL + extra, height, WALL + extra] : [WALL + extra, height, length + WALL + extra],
+        scale: alongX ? [length + WALL_END + extra, height, WALL + extra] : [WALL + extra, height, length + WALL_END + extra],
       }));
     return {
       furniture,
-      walls: wallItems(0, WALL_CUT - 0.04, 0),
-      caps: wallItems(WALL_CUT - 0.04, 0.05, 0.01),
+      walls: wallItems(0, isWalking ? height : height - 0.04, 0),
+      caps: wallItems(height - 0.04, 0.05, 0.01),
       // Every door stands open at a right angle to its wall
-      doors: doors.map(({ x, z, alongX }): Instance => ({
-        position: alongX ? [x - 0.45, 1, z + 0.45] : [x + 0.45, 1, z - 0.45],
-        scale: alongX ? [0.05, 2, 0.85] : [0.85, 2, 0.05],
+      doors: [
+        ...openDoors.map(({ x, z, alongX }): Instance => ({
+          position: alongX ? [x - 0.45, 1, z + 0.45] : [x + 0.45, 1, z - 0.45],
+          scale: alongX ? [0.05, 2, 0.85] : [0.85, 2, 0.05],
+        })),
+        ...(isWalking ? entrances : []).map(({ x, z, alongX }): Instance => ({
+          position: [x, 1, z],
+          scale: alongX ? [1, 2, 0.06] : [0.06, 2, 1],
+        })),
+      ],
+      // Pieces of a wall above the doors
+      lintels: allDoors.map(({ x, z, alongX }): Instance => ({
+        position: [x, (2 + CEILING) / 2, z],
+        scale: alongX ? [1 - WALL_END, CEILING - 2, WALL] : [WALL, CEILING - 2, 1 - WALL_END],
       })),
+      ceilingLamps: apartments.flatMap(({ rooms, toFloor }) =>
+        rooms.map((room): Instance => {
+          const [x, z] = toFloor(room.x + room.width / 2, room.z + room.depth / 2);
+          return { position: [x, CEILING - 0.02, z], scale: [0.2, 0.04, 0.2] };
+        }),
+      ),
       texture: paintFloor(apartments, furniture),
     };
-  }, [apartments]);
+  }, [apartments, isWalking, height]);
 
   useEffect(() => () => plan?.texture.dispose(), [plan]);
 
@@ -149,7 +198,7 @@ export default function FloorInterior({ floor, apartments, children }: FloorInte
       {plan && (
         <>
           <directionalLight
-            key={floor}
+            key={`${floor} ${isWalking}`}
             position={[-9, 26, 12]}
             target={lightTarget}
             intensity={1.8}
@@ -176,12 +225,29 @@ export default function FloorInterior({ floor, apartments, children }: FloorInte
           </mesh>
           <Instances items={plan.walls} shadows>
             <boxGeometry />
-            <meshLambertMaterial color="#e4ddd0" />
+            <meshLambertMaterial color="#e4ddd0" map={wallShade} />
           </Instances>
-          <Instances items={plan.caps}>
-            <boxGeometry />
-            <meshBasicMaterial color="#2c2f3a" />
-          </Instances>
+          {!isWalking && (
+            <Instances items={plan.caps}>
+              <boxGeometry />
+              <meshBasicMaterial color="#2c2f3a" />
+            </Instances>
+          )}
+          {isWalking && (
+            <>
+              <mesh geometry={floorGeometry} position={[0, CEILING, 0]}>
+                <meshLambertMaterial color="#f7f3ec" side={BackSide} />
+              </mesh>
+              <Instances items={plan.lintels}>
+                <boxGeometry />
+                <meshLambertMaterial color="#e4ddd0" />
+              </Instances>
+              <Instances items={plan.ceilingLamps}>
+                <cylinderGeometry args={[1, 1, 1, 24]} />
+                <meshBasicMaterial color="#fff1d6" toneMapped={false} />
+              </Instances>
+            </>
+          )}
           <Instances items={plan.doors} shadows>
             <boxGeometry />
             <meshLambertMaterial color="#6b4a34" />
@@ -221,14 +287,14 @@ export default function FloorInterior({ floor, apartments, children }: FloorInte
       )}
 
       {/* Windows from floor to ceiling */}
-      <mesh geometry={glassGeometry}>
+      <mesh geometry={glassGeometry} scale={[1, height / WALL_CUT, 1]}>
         <meshBasicMaterial color="#9fc6e8" transparent opacity={0.13} side={DoubleSide} depthWrite={false} />
       </mesh>
-      <Instances items={posts}>
+      <Instances items={isWalking ? fullPosts : cutPosts}>
         <boxGeometry />
         <meshLambertMaterial color="#23252e" />
       </Instances>
-      {[0, WALL_CUT - 0.1].map((y) => (
+      {[0, height - 0.1].map((y) => (
         <mesh key={y} geometry={frameGeometry} position={[0, y, 0]}>
           <meshLambertMaterial color="#23252e" />
         </mesh>

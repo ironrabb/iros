@@ -2,7 +2,7 @@
 
 import { skipToken, useQuery } from "@apollo/client/react";
 import { Canvas } from "@react-three/fiber";
-import { useMemo, useRef, useState } from "react";
+import { type RefObject, useMemo, useRef, useState } from "react";
 import { placeApartments } from "@/libs/floorPlan";
 import { GET_FLOOR_ROOMS } from "@/libs/queries";
 import ApartmentPicker from "./ApartmentPicker";
@@ -12,6 +12,7 @@ import FloorInterior from "./FloorInterior";
 import FloorPicker from "./FloorPicker";
 import Plants from "./Plants";
 import Street from "./Street";
+import Walker, { type Move } from "./Walker";
 
 // Kept outside the component, so it is not rendered again when another floor is highlighted
 const surroundings = (
@@ -28,9 +29,18 @@ interface SceneProps {
   onSelect: (floor: number | null) => void;
   apartmentId: string | null;
   onSelectApartment: (apartmentId: string | null) => void;
+  isWalking: boolean;
+  joystickRef: RefObject<Move>;
 }
 
-export default function Scene({ selected, onSelect, apartmentId, onSelectApartment }: SceneProps) {
+export default function Scene({
+  selected,
+  onSelect,
+  apartmentId,
+  onSelectApartment,
+  isWalking,
+  joystickRef,
+}: SceneProps) {
   const [hovered, setHovered] = useState<number | null>(null);
   const labelRef = useRef<HTMLParagraphElement>(null);
 
@@ -50,24 +60,28 @@ export default function Scene({ selected, onSelect, apartmentId, onSelectApartme
         shadows="percentage"
         gl={{ localClippingEnabled: true }}
         dpr={[1, 2]}
-        camera={{ fov: 45, near: 1, far: 400 }}
+        camera={{ fov: 45, near: 1, far: 400, position: [50, 15, 92] }}
         role="img"
-        onPointerMissed={() => onSelectApartment(null)}
+        onPointerMissed={() => !isWalking && onSelectApartment(null)}
         aria-label="20-floor building on an evening street"
       >
-        <Controls floor={selected} apartment={apartment} />
+        {isWalking && selected && apartments && apartment ? (
+          <Walker floor={selected} apartment={apartment} apartments={apartments} joystickRef={joystickRef} />
+        ) : (
+          <Controls floor={selected} apartment={apartment} />
+        )}
         {surroundings}
         {/* Outside, the warm ground color imitates the light that shines up on the balconies */}
         <hemisphereLight
           color={selected ? "#fff3e4" : "#8d9ad0"}
-          groundColor={selected ? "#cdb79f" : "#ffb066"}
-          intensity={selected ? 1.4 : 1.7}
+          groundColor={isWalking ? "#fff0dc" : selected ? "#cdb79f" : "#ffb066"}
+          intensity={isWalking ? 2.3 : selected ? 1.4 : 1.7}
         />
         {!selected && <directionalLight position={[70, 60, 60]} intensity={0.8} color="#cdd5ff" />}
         <Building openFloor={selected} />
         {selected ? (
-          <FloorInterior floor={selected} apartments={apartments}>
-            {apartments && (
+          <FloorInterior floor={selected} apartments={apartments} isWalking={isWalking}>
+            {apartments && !isWalking && (
               <ApartmentPicker apartments={apartments} selected={apartmentId} onSelect={onSelectApartment} />
             )}
           </FloorInterior>

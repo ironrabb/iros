@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useMember } from "@/libs/auth";
 import { FLOORS } from "@/libs/building";
 import AccountMenu from "./AccountMenu";
@@ -9,6 +9,8 @@ import AuthDialog from "./AuthDialog";
 import FavoritesPanel from "./FavoritesPanel";
 import FloorPanel from "./FloorPanel";
 import SceneLoader from "./scene/SceneLoader";
+import type { Move } from "./scene/Walker";
+import WalkOverlay from "./WalkOverlay";
 
 const floors = Array.from({ length: FLOORS }, (_, index) => FLOORS - index);
 
@@ -18,6 +20,9 @@ export default function BuildingView() {
 
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
+  const [isWalking, setIsWalking] = useState(false);
+  const joystickRef = useRef<Move>({ side: 0, forward: 0 });
+  const stopWalking = useCallback(() => setIsWalking(false), []);
   const member = useMember();
 
   const show = (nextFloor: number | null, nextApartmentId: string | null) => {
@@ -36,41 +41,50 @@ export default function BuildingView() {
           onSelect={selectFloor}
           apartmentId={apartmentId}
           onSelectApartment={selectApartment}
+          isWalking={isWalking}
+          joystickRef={joystickRef}
         />
       </div>
-      <header>
-        <h1>IROS</h1>
-        <ApartmentSummary />
-        {/* The same choice as in the 3D scene, for the keyboard and screen readers */}
-        <select
-          aria-label="Choose a floor"
-          value={floor ?? ""}
-          onChange={(event) => selectFloor(Number(event.target.value) || null)}
-        >
-          <option value="">Choose a floor</option>
-          {floors.map((number) => (
-            <option key={number} value={number}>
-              Floor {number}
-            </option>
-          ))}
-        </select>
-        <AccountMenu onSignIn={() => setIsAuthOpen(true)} onFavorites={() => setIsFavoritesOpen(true)} />
-      </header>
-      {isFavoritesOpen && member ? (
-        <FavoritesPanel
-          onSelect={(apartment) => show(apartment.apartmentFloor, apartment._id)}
-          onClose={() => setIsFavoritesOpen(false)}
-        />
+      {isWalking ? (
+        <WalkOverlay joystickRef={joystickRef} onExit={stopWalking} />
       ) : (
-        floor && (
-          <FloorPanel
-            floor={floor}
-            apartmentId={apartmentId}
-            onSelect={selectApartment}
-            onSignIn={() => setIsAuthOpen(true)}
-            onClose={() => selectFloor(null)}
-          />
-        )
+        <>
+          <header>
+            <h1>IROS</h1>
+            <ApartmentSummary />
+            {/* The same choice as in the 3D scene, for the keyboard and screen readers */}
+            <select
+              aria-label="Choose a floor"
+              value={floor ?? ""}
+              onChange={(event) => selectFloor(Number(event.target.value) || null)}
+            >
+              <option value="">Choose a floor</option>
+              {floors.map((number) => (
+                <option key={number} value={number}>
+                  Floor {number}
+                </option>
+              ))}
+            </select>
+            <AccountMenu onSignIn={() => setIsAuthOpen(true)} onFavorites={() => setIsFavoritesOpen(true)} />
+          </header>
+          {isFavoritesOpen && member ? (
+            <FavoritesPanel
+              onSelect={(apartment) => show(apartment.apartmentFloor, apartment._id)}
+              onClose={() => setIsFavoritesOpen(false)}
+            />
+          ) : (
+            floor && (
+              <FloorPanel
+                floor={floor}
+                apartmentId={apartmentId}
+                onSelect={selectApartment}
+                onSignIn={() => setIsAuthOpen(true)}
+                onWalk={() => setIsWalking(true)}
+                onClose={() => selectFloor(null)}
+              />
+            )
+          )}
+        </>
       )}
       {isAuthOpen && <AuthDialog onClose={() => setIsAuthOpen(false)} />}
     </main>

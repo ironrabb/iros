@@ -8,6 +8,8 @@ export const BUILDING_DEPTH = 18;
 export const ROOM_FLOOR = 0.37;
 /** Height at which the walls are cut when a floor is opened */
 export const WALL_CUT = 2.2;
+/** Height of the rooms during a walk */
+export const CEILING = 2.6;
 export const BALCONY_DEPTH = 2.2;
 export const BUILDING_HEIGHT = LOBBY_HEIGHT + FLOORS * FLOOR_HEIGHT;
 
