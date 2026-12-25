@@ -139,6 +139,60 @@ select {
   color: var(--blue);
 }
 
+.primary {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 1.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--blue);
+  color: var(--background);
+  font-weight: 700;
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.contact {
+  margin-top: 1rem;
+}
+
+.contact label {
+  display: block;
+  margin-top: 0.75rem;
+  color: #a3a8c0;
+}
+
+.contact input,
+.contact textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid rgb(232 234 246 / 30%);
+  border-radius: 0.5rem;
+  background: #161a2e;
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.contact p,
+.sent {
+  margin-top: 1rem;
+  font-size: 1rem;
+}
+
+.contact p {
+  color: #ff8b9c;
+}
+
+.sent {
+  color: #5fe39a;
+}
+
 .panel dl {
   display: grid;
   grid-template-columns: auto 1fr;

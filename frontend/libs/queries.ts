@@ -69,3 +69,18 @@ export const GET_FLOOR_ROOMS: TypedDocumentNode<{ getApartments: { list: FloorAp
     }
   }
 `;
+
+export interface InquiryInput {
+  apartmentId: string;
+  inquiryName: string;
+  inquiryPhone: string;
+  inquiryMessage: string | null;
+}
+
+export const CREATE_INQUIRY: TypedDocumentNode<{ createInquiry: { _id: string } }, { input: InquiryInput }> = gql`
+  mutation CreateInquiry($input: InquiryInput!) {
+    createInquiry(input: $input) {
+      _id
+    }
+  }
+`;

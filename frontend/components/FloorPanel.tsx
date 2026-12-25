@@ -1,6 +1,7 @@
 import { useQuery } from "@apollo/client/react";
 import { formatBedrooms, formatPrice, STATUS_COLORS, STATUS_LABELS } from "@/libs/apartments";
 import { type ApartmentStatus, GET_APARTMENTS } from "@/libs/queries";
+import ContactForm from "./ContactForm";
 
 interface FloorPanelProps {
   floor: number;
@@ -46,6 +47,7 @@ export default function FloorPanel({ floor, apartmentId, onSelect, onClose }: Fl
             <dt>Price</dt>
             <dd className="price">{formatPrice(chosen.apartmentPrice)}</dd>
           </dl>
+          {chosen.apartmentStatus !== "SOLD" && <ContactForm key={chosen._id} apartmentId={chosen._id} />}
         </>
       ) : (
         <>
