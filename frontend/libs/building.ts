@@ -4,6 +4,10 @@ export const FLOOR_HEIGHT = 3;
 export const LOBBY_HEIGHT = 9;
 export const BUILDING_WIDTH = 24;
 export const BUILDING_DEPTH = 18;
+/** Top of the floor inside the rooms, measured from the bottom of the storey */
+export const ROOM_FLOOR = 0.37;
+/** Height at which the walls are cut when a floor is opened */
+export const WALL_CUT = 2.2;
 export const BALCONY_DEPTH = 2.2;
 export const BUILDING_HEIGHT = LOBBY_HEIGHT + FLOORS * FLOOR_HEIGHT;
 

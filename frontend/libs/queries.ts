@@ -2,6 +2,23 @@ import { gql, type TypedDocumentNode } from "@apollo/client";
 
 export type ApartmentStatus = "AVAILABLE" | "RESERVED" | "SOLD";
 
+export type RoomType = "LIVING_ROOM" | "BEDROOM" | "KITCHEN" | "BATHROOM" | "HALL";
+
+/** Rectangle in metres, x and z are the corner nearest the layout origin. The side with z = 0 has the windows. */
+export interface LayoutRoom {
+  roomType: RoomType;
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+}
+
+export interface FloorApartment {
+  _id: string;
+  apartmentNumber: number;
+  layoutData: { layoutRooms: LayoutRoom[] };
+}
+
 export interface Apartment {
   _id: string;
   apartmentNumber: number;
@@ -21,8 +38,30 @@ export const GET_APARTMENTS: TypedDocumentNode<{ getApartments: { list: Apartmen
         apartmentPrice
         apartmentStatus
         layoutData {
+          _id
           layoutSquare
           layoutBedrooms
+        }
+      }
+    }
+  }
+`;
+
+export const GET_FLOOR_ROOMS: TypedDocumentNode<{ getApartments: { list: FloorApartment[] } }, { floor: number }> = gql`
+  query GetFloorRooms($floor: Int!) {
+    getApartments(input: { page: 1, limit: 100, search: { floorList: [$floor] } }) {
+      list {
+        _id
+        apartmentNumber
+        layoutData {
+          _id
+          layoutRooms {
+            roomType
+            x
+            z
+            width
+            depth
+          }
         }
       }
     }

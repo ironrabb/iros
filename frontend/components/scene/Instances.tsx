@@ -8,8 +8,15 @@ export interface Instance {
   color?: string;
 }
 
+interface InstancesProps {
+  items: Instance[];
+  /** Cast and receive shadows */
+  shadows?: boolean;
+  children: React.ReactNode;
+}
+
 /** Draws many copies of one geometry in a single draw call. Children are the geometry and the material. */
-export default function Instances({ items, children }: { items: Instance[]; children: React.ReactNode }) {
+export default function Instances({ items, shadows, children }: InstancesProps) {
   const ref = useRef<InstancedMesh>(null);
 
   useLayoutEffect(() => {
@@ -31,7 +38,7 @@ export default function Instances({ items, children }: { items: Instance[]; chil
   }, [items]);
 
   return (
-    <instancedMesh ref={ref} args={[undefined, undefined, items.length]}>
+    <instancedMesh ref={ref} args={[undefined, undefined, items.length]} castShadow={shadows} receiveShadow={shadows}>
       {children}
     </instancedMesh>
   );
