@@ -17,7 +17,13 @@ export interface FloorApartment {
   _id: string;
   apartmentNumber: number;
   apartmentStatus: ApartmentStatus;
-  layoutData: { layoutRooms: LayoutRoom[] };
+  layoutData: {
+    /** Place on the floor in metres from the middle of the building. Turned layouts have x and z reversed. */
+    layoutX: number;
+    layoutZ: number;
+    layoutTurned: boolean;
+    layoutRooms: LayoutRoom[];
+  };
 }
 
 export interface Apartment {
@@ -57,6 +63,9 @@ export const GET_FLOOR_ROOMS: TypedDocumentNode<{ getApartments: { list: FloorAp
         apartmentStatus
         layoutData {
           _id
+          layoutX
+          layoutZ
+          layoutTurned
           layoutRooms {
             roomType
             x

@@ -3,21 +3,6 @@ import { BUILDING_DEPTH, BUILDING_WIDTH } from "./building";
 import { roundedOutline } from "./geometry";
 import type { ApartmentStatus, FloorApartment, LayoutRoom, RoomType } from "./queries";
 
-/** Corner of an apartment on the floor. Turned apartments have their windows at the front of the building. */
-interface Place {
-  x: number;
-  z: number;
-  turned: boolean;
-}
-
-// By the last two digits of the apartment number
-const PLACES: Record<number, Place> = {
-  1: { x: 6, z: -9, turned: false },
-  2: { x: -12, z: -9, turned: false },
-  3: { x: 12, z: 9, turned: true },
-  4: { x: 0, z: 9, turned: true },
-};
-
 export interface PlacedApartment {
   id: string;
   number: number;
@@ -74,12 +59,10 @@ const angle = (point: Vector2, middle: Vector2) => Math.atan2(point.y - middle.y
 export const isCore = (x: number, z: number) => x > -3 && x < 6 && z < -2;
 
 export function placeApartments(apartments: FloorApartment[]): PlacedApartment[] {
-  return apartments.flatMap(({ _id, apartmentNumber, apartmentStatus, layoutData }) => {
-    const place = PLACES[apartmentNumber % 100];
-    if (!place) return [];
-    const sign = place.turned ? -1 : 1;
-    const toFloor = (x: number, z: number): [number, number] => [place.x + sign * x, place.z + sign * z];
-    const rooms = layoutData.layoutRooms;
+  return apartments.map(({ _id, apartmentNumber, apartmentStatus, layoutData }) => {
+    const { layoutX, layoutZ, layoutTurned: turned, layoutRooms: rooms } = layoutData;
+    const sign = turned ? -1 : 1;
+    const toFloor = (x: number, z: number): [number, number] => [layoutX + sign * x, layoutZ + sign * z];
     const width = Math.max(...rooms.map((room) => room.x + room.width));
     const depth = Math.max(...rooms.map((room) => room.z + room.depth));
     const [x, z] = toFloor(width / 2, depth / 2);
@@ -91,7 +74,7 @@ export function placeApartments(apartments: FloorApartment[]): PlacedApartment[]
       radius: Math.hypot(width, depth) / 2,
       outline: cutOutline(toFloor(0, 0), toFloor(width, depth)),
       rooms,
-      turned: place.turned,
+      turned,
       toFloor,
     };
   });
