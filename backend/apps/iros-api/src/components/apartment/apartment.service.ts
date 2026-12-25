@@ -1,8 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
 import { Apartment, Apartments } from '../../libs/dto/apartment/apartment';
 import { ApartmentsInquiry } from '../../libs/dto/apartment/apartment.input';
+import { ApartmentUpdate } from '../../libs/dto/apartment/apartment.update';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { T } from '../../libs/types/common';
 import { lookupLayout } from '../../libs/config';
@@ -46,5 +47,16 @@ export class ApartmentService {
 			])
 			.exec();
 		return result[0];
+	}
+
+	public async updateApartmentByAdmin({ _id, ...update }: ApartmentUpdate): Promise<Apartment> {
+		try {
+			// runValidators: an explicit null must not erase the price or the status
+			await this.apartmentModel.updateOne({ _id }, update, { runValidators: true }).exec();
+		} catch (err: any) {
+			console.log('Error, Service.model:', err.message);
+			throw new BadRequestException(Message.UPDATE_FAILED);
+		}
+		return await this.getApartment(_id); // throws if there is no such apartment
 	}
 }

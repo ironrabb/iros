@@ -23,6 +23,7 @@ const ApartmentSchema = new Schema(
 			type: String,
 			enum: ApartmentStatus,
 			default: ApartmentStatus.AVAILABLE,
+			required: true,
 		},
 
 		layoutId: {

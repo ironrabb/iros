@@ -4,6 +4,7 @@ export enum Message {
 	NO_DATA_FOUND = 'No data found!',
 	BAD_REQUEST = 'Bad Request',
 	CREATE_FAILED = 'Create failed!',
+	UPDATE_FAILED = 'Update failed!',
 	USED_MEMBER_NICK = 'Already used member nick!',
 	WRONG_NICK_OR_PASSWORD = 'Wrong nick or password!',
 	TOO_MANY_REQUESTS = 'Too many requests, please try again later!',
