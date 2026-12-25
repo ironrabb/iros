@@ -1,10 +1,13 @@
 import 'reflect-metadata';
 import * as assert from 'node:assert';
+import * as bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import ApartmentSchema from './schemas/Apartment.model';
 import LayoutSchema from './schemas/Layout.model';
+import MemberSchema from './schemas/Member.model';
 import { ApartmentStatus } from './libs/enums/apartment.enum';
 import { RoomType } from './libs/enums/layout.enum';
+import { MemberType } from './libs/enums/member.enum';
 
 const FLOORS = 20;
 const PRICE_PER_SQUARE = 8_000_000;
@@ -84,6 +87,22 @@ const demoStatus = (index: number): ApartmentStatus => {
 	return ApartmentStatus.AVAILABLE;
 };
 
+async function seedAdmin() {
+	const { ADMIN_NICK, ADMIN_PASSWORD } = process.env;
+	if (!ADMIN_NICK || !ADMIN_PASSWORD) return console.log('Admin skipped: set ADMIN_NICK and ADMIN_PASSWORD in .env');
+	assert.ok(ADMIN_PASSWORD.length >= 8, 'ADMIN_PASSWORD must have at least 8 characters');
+
+	const memberModel = mongoose.model('Member', MemberSchema);
+	await memberModel.init();
+	const memberPassword = await bcrypt.hash(ADMIN_PASSWORD, 10);
+	const { upsertedCount } = await memberModel.updateOne(
+		{ memberNick: ADMIN_NICK },
+		{ $setOnInsert: { memberPassword, memberType: MemberType.ADMIN } },
+		{ upsert: true },
+	);
+	console.log(upsertedCount ? `Admin created: ${ADMIN_NICK}` : `Admin already exists: ${ADMIN_NICK}`);
+}
+
 // $setOnInsert: a second run only adds what is missing and never overwrites edited data
 async function seed() {
 	await mongoose.connect(process.env.NODE_ENV === 'production' ? process.env.MONGO_PROD : process.env.MONGO_DEV);
@@ -123,6 +142,7 @@ async function seed() {
 		}
 	}
 	console.log(`Layouts: ${await layoutModel.countDocuments()}, apartments: ${await apartmentModel.countDocuments()}`);
+	await seedAdmin();
 }
 
 seed()
