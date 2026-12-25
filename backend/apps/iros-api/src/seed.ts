@@ -35,9 +35,9 @@ const layouts: { name: string; width: number; depth: number; rooms: Room[] }[] =
 		rooms: [
 			[LIVING_ROOM, 0, 0, 5, 4],
 			[BEDROOM, 5, 0, 4, 4],
-			[KITCHEN, 0, 4, 4, 3],
-			[BATHROOM, 4, 4, 2, 3],
-			[HALL, 6, 4, 3, 3],
+			[KITCHEN, 0, 4, 3, 3],
+			[HALL, 3, 4, 4, 3],
+			[BATHROOM, 7, 4, 2, 3],
 		],
 	},
 	{
@@ -48,9 +48,9 @@ const layouts: { name: string; width: number; depth: number; rooms: Room[] }[] =
 			[LIVING_ROOM, 0, 0, 5, 4],
 			[BEDROOM, 5, 0, 4, 4],
 			[BEDROOM, 9, 0, 3, 4],
-			[KITCHEN, 0, 4, 5, 3],
-			[BATHROOM, 5, 4, 3, 3],
-			[HALL, 8, 4, 4, 3],
+			[KITCHEN, 0, 4, 4, 3],
+			[HALL, 4, 4, 6, 3],
+			[BATHROOM, 10, 4, 2, 3],
 		],
 	},
 	{
@@ -59,11 +59,12 @@ const layouts: { name: string; width: number; depth: number; rooms: Room[] }[] =
 		depth: 9,
 		rooms: [
 			[LIVING_ROOM, 0, 0, 5, 5],
-			[BEDROOM, 5, 0, 4, 5],
-			[BEDROOM, 9, 0, 3, 5],
+			[BEDROOM, 5, 0, 3, 5],
+			[BEDROOM, 8, 0, 4, 5],
 			[KITCHEN, 0, 5, 4, 4],
-			[BATHROOM, 4, 5, 2, 4],
-			[HALL, 6, 5, 3, 4],
+			[HALL, 4, 5, 5, 2],
+			[HALL, 6, 7, 3, 2],
+			[BATHROOM, 4, 7, 2, 2],
 			[BEDROOM, 9, 5, 3, 4],
 		],
 	},
@@ -78,6 +79,13 @@ for (const { name, width, depth, rooms } of layouts) {
 		for (const [, x2, z2, w2, d2] of rooms.slice(i + 1)) {
 			assert.ok(x + w <= x2 || x2 + w2 <= x || z + d <= z2 || z2 + d2 <= z, `Layout ${name}: room ${i} overlaps`);
 		}
+		// Rooms are entered from the hall, so each one needs a common wall of at least a metre with it
+		const hasDoor = rooms.some(([type, x2, z2, w2, d2]) => {
+			const commonX = Math.min(x + w, x2 + w2) - Math.max(x, x2);
+			const commonZ = Math.min(z + d, z2 + d2) - Math.max(z, z2);
+			return type === HALL && ((commonX === 0 && commonZ >= 1) || (commonZ === 0 && commonX >= 1));
+		});
+		assert.ok(rooms[i][0] === HALL || hasDoor, `Layout ${name}: room ${i} has no way to the hall`);
 	});
 }
 
@@ -103,7 +111,8 @@ async function seedAdmin() {
 	console.log(upsertedCount ? `Admin created: ${ADMIN_NICK}` : `Admin already exists: ${ADMIN_NICK}`);
 }
 
-// $setOnInsert: a second run only adds what is missing and never overwrites edited data
+// Layouts are edited only in this file, so they are updated on every run.
+// $setOnInsert: apartments and the admin are only added when missing, edited data is never overwritten.
 async function seed() {
 	await mongoose.connect(process.env.NODE_ENV === 'production' ? process.env.MONGO_PROD : process.env.MONGO_DEV);
 	const layoutModel = mongoose.model('Layout', LayoutSchema);
@@ -114,7 +123,7 @@ async function seed() {
 		const layout = await layoutModel.findOneAndUpdate(
 			{ layoutName: name },
 			{
-				$setOnInsert: {
+				$set: {
 					layoutWidth: width,
 					layoutDepth: depth,
 					layoutSquare: width * depth,
