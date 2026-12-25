@@ -20,6 +20,14 @@ body {
   background: linear-gradient(#070a18, #161b3c 45%, #2a2742 72%);
 }
 
+.scene canvas {
+  cursor: grab;
+}
+
+.scene canvas:active {
+  cursor: grabbing;
+}
+
 header {
   position: fixed;
   inset: 0 0 auto;

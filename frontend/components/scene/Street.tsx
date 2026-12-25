@@ -36,7 +36,7 @@ const parkedCars: [number, number][] = [
 
 const city: Instance[] = Array.from({ length: 44 }, (_, index) => {
   const angle = (index / 44) * Math.PI * 2;
-  const radius = 125 + noise(index) * 45;
+  const radius = 150 + noise(index) * 45;
   const height = 22 + noise(index + 100) * 45;
   return {
     position: [Math.cos(angle) * radius, height / 2, Math.sin(angle) * radius],
