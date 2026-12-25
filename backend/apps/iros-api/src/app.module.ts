@@ -38,7 +38,7 @@ import { T } from './libs/types/common';
 				return graphQLFormattedError;
 			},
 		}),
-		ThrottlerModule.forRoot([{ ttl: minutes(1), limit: 10 }]),
+		ThrottlerModule.forRoot([{ ttl: minutes(1), limit: process.env.NODE_ENV === 'production' ? 10 : 100 }]),
 		ComponentsModule,
 		DatabaseModule,
 	],
