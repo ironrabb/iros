@@ -4,13 +4,13 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Iros",
-  description: "20 qavatli uydan kvartira tanlang",
+  description: "Choose an apartment in a 20-floor building",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // Browser extensions add attributes to <html> before React starts, which is harmless
-    <html lang="uz" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body>
         <Providers>{children}</Providers>
       </body>

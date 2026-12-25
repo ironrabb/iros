@@ -27,7 +27,7 @@ export default function Scene() {
       dpr={[1, 2]}
       camera={{ fov: 45, near: 1, far: 400 }}
       role="img"
-      aria-label="Kechki ko‘chadagi 20 qavatli uy"
+      aria-label="20-floor building on an evening street"
     >
       <CameraPosition />
       <fog attach="fog" args={["#2a2742", 110, 320]} />
