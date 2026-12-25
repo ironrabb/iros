@@ -4,9 +4,10 @@ import { InquiryResolver } from './inquiry.resolver';
 import { InquiryService } from './inquiry.service';
 import InquirySchema from '../../schemas/Inquiry.model';
 import { ApartmentModule } from '../apartment/apartment.module';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
-	imports: [MongooseModule.forFeature([{ name: 'Inquiry', schema: InquirySchema }]), ApartmentModule],
+	imports: [MongooseModule.forFeature([{ name: 'Inquiry', schema: InquirySchema }]), ApartmentModule, AuthModule],
 	providers: [InquiryResolver, InquiryService],
 })
 export class InquiryModule {}
