@@ -5,6 +5,7 @@ import { InquiryService } from './inquiry.service';
 import { Inquiries, Inquiry } from '../../libs/dto/inquiry/inquiry';
 import { OrdinaryInquiry } from '../../libs/dto/common.input';
 import { InquiryInput } from '../../libs/dto/inquiry/inquiry.input';
+import { InquiryUpdate } from '../../libs/dto/inquiry/inquiry.update';
 import { MemberType } from '../../libs/enums/member.enum';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { GqlThrottlerGuard } from '../auth/guards/gql-throttler.guard';
@@ -31,5 +32,14 @@ export class InquiryResolver {
 	public async getAllInquiriesByAdmin(@Args('input') input: OrdinaryInquiry): Promise<Inquiries> {
 		console.log('Query: getAllInquiriesByAdmin');
 		return await this.inquiryService.getAllInquiriesByAdmin(input);
+	}
+
+	@Roles(MemberType.ADMIN)
+	@UseGuards(RolesGuard)
+	@Mutation(() => Inquiry)
+	public async updateInquiryByAdmin(@Args('input') input: InquiryUpdate): Promise<Inquiry> {
+		console.log('Mutation: updateInquiryByAdmin');
+		input._id = shapeIntoMongoObjectId(input._id);
+		return await this.inquiryService.updateInquiryByAdmin(input);
 	}
 }

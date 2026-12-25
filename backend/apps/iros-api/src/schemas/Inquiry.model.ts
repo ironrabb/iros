@@ -1,4 +1,5 @@
 import { Schema } from 'mongoose';
+import { InquiryStatus } from '../libs/enums/inquiry.enum';
 
 const InquirySchema = new Schema(
 	{
@@ -17,6 +18,12 @@ const InquirySchema = new Schema(
 		inquiryMessage: {
 			type: String,
 			trim: true,
+		},
+
+		inquiryStatus: {
+			type: String,
+			enum: InquiryStatus,
+			default: InquiryStatus.NEW,
 		},
 
 		apartmentId: {

@@ -1,5 +1,6 @@
 import { Field, Int, ObjectType } from '@nestjs/graphql';
 import { ObjectId } from 'mongoose';
+import { InquiryStatus } from '../../enums/inquiry.enum';
 import { TotalCounter } from '../apartment/apartment';
 
 @ObjectType()
@@ -15,6 +16,9 @@ export class Inquiry {
 
 	@Field(() => String, { nullable: true })
 	inquiryMessage?: string;
+
+	@Field(() => InquiryStatus)
+	inquiryStatus: InquiryStatus;
 
 	@Field(() => String)
 	apartmentId: ObjectId;

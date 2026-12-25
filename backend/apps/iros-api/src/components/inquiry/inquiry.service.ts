@@ -1,9 +1,10 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Inquiries, Inquiry } from '../../libs/dto/inquiry/inquiry';
 import { OrdinaryInquiry } from '../../libs/dto/common.input';
 import { InquiryInput } from '../../libs/dto/inquiry/inquiry.input';
+import { InquiryUpdate } from '../../libs/dto/inquiry/inquiry.update';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { lookupApartment } from '../../libs/config';
 import { ApartmentService } from '../apartment/apartment.service';
@@ -43,5 +44,11 @@ export class InquiryService {
 			])
 			.exec();
 		return result[0];
+	}
+
+	public async updateInquiryByAdmin({ _id, inquiryStatus }: InquiryUpdate): Promise<Inquiry> {
+		const result = await this.inquiryModel.findByIdAndUpdate(_id, { inquiryStatus }, { new: true }).exec();
+		if (!result) throw new NotFoundException(Message.NO_DATA_FOUND);
+		return result;
 	}
 }
