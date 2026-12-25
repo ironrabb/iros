@@ -1,4 +1,5 @@
-import { DoubleSide } from "three";
+import { memo, useLayoutEffect, useRef } from "react";
+import { DoubleSide, type Group, Mesh, Plane, Vector3 } from "three";
 import {
   BALCONY_DEPTH,
   balconyPosition,
@@ -8,7 +9,9 @@ import {
   FLOOR_HEIGHT,
   FLOORS,
   LOBBY_HEIGHT,
+  floorY,
   noise,
+  ROOM_FLOOR,
 } from "@/libs/building";
 import { bandGeometry, roundedOutline, slabGeometry, wallGeometry } from "@/libs/geometry";
 import { fillGradient, paintTexture } from "@/libs/textures";
@@ -55,6 +58,9 @@ const parapets = [
 const balconies: Instance[] = Array.from({ length: FLOORS }, (_, index) => ({
   position: balconyPosition(index + 1),
 }));
+const parapetItems = parapets.map((_, variant) =>
+  balconies.filter((_, index) => index % parapets.length === variant),
+);
 const balconyLights: Instance[] = balconies.map(({ position: [x, y, z] }) => ({ position: [x, y - 0.09, z] }));
 
 const fins: Instance[] = [];
@@ -110,35 +116,47 @@ const hallTexture = paintTexture(1024, 512, (context) => {
   for (const y of [0, 230, 504]) context.fillRect(0, y, 1024, 7);
 });
 
-export default function Building() {
+/** With an open floor everything above it is cut away, only its balcony stays */
+function Building({ openFloor }: { openFloor: number | null }) {
+  const ref = useRef<Group>(null);
   const front = PODIUM_DEPTH / 2;
+  // The facade is darker around an open floor, so the rooms stand out
+  const stone = openFloor ? "#75695c" : STONE;
+
+  useLayoutEffect(() => {
+    const down = new Vector3(0, -1, 0);
+    const glassCut = openFloor ? [new Plane(down, floorY(openFloor) + ROOM_FLOOR - 0.02)] : null;
+    const cut = openFloor ? [new Plane(down, floorY(openFloor) + FLOOR_HEIGHT / 2)] : null;
+    ref.current?.traverse((object) => {
+      if (object instanceof Mesh) object.material.clippingPlanes = object.geometry === glassWall ? glassCut : cut;
+    });
+  }, [openFloor]);
 
   return (
-    <group>
+    <group ref={ref}>
       <mesh geometry={glassWall} position={[0, LOBBY_HEIGHT, 0]}>
         <meshBasicMaterial map={glassTexture} side={DoubleSide} />
       </mesh>
       <Instances items={balconies}>
         <primitive object={balconySlab} attach="geometry" />
-        <meshLambertMaterial color={STONE} />
+        <meshLambertMaterial color={stone} />
       </Instances>
       <Instances items={balconyLights}>
         <primitive object={balconyLight} attach="geometry" />
         <meshBasicMaterial color={GLOW} toneMapped={false} />
       </Instances>
-      {parapets.map((parts, variant) => {
-        const items = balconies.filter((_, index) => index % parapets.length === variant);
-        return parts.map((geometry, part) => (
-          <Instances key={`${variant}-${part}`} items={items}>
+      {parapets.map((parts, variant) =>
+        parts.map((geometry, part) => (
+          <Instances key={`${variant}-${part}`} items={parapetItems[variant]}>
             <primitive object={geometry} attach="geometry" />
-            <meshLambertMaterial color={STONE} />
+            <meshLambertMaterial color={stone} />
           </Instances>
-        ));
-      })}
+        )),
+      )}
 
       {/* Crown */}
       <mesh geometry={balconySlab} position={[0, BUILDING_HEIGHT, 0]}>
-        <meshLambertMaterial color={STONE} />
+        <meshLambertMaterial color={stone} />
       </mesh>
       <mesh geometry={balconyLight} position={[0, BUILDING_HEIGHT - 0.1, 0]}>
         <meshBasicMaterial color={GLOW} toneMapped={false} />
@@ -153,10 +171,10 @@ export default function Building() {
       </mesh>
       <Instances items={fins}>
         <boxGeometry />
-        <meshLambertMaterial color={STONE} />
+        <meshLambertMaterial color={stone} />
       </Instances>
       <mesh geometry={podiumRoof} position={[0, LOBBY_HEIGHT - 0.9, 0]}>
-        <meshLambertMaterial color={STONE} />
+        <meshLambertMaterial color={stone} />
       </mesh>
       <mesh geometry={podiumLight} position={[0, LOBBY_HEIGHT - 1, 0]}>
         <meshBasicMaterial color={GLOW} toneMapped={false} />
@@ -167,7 +185,7 @@ export default function Building() {
       </mesh>
       <mesh position={[0, 3.6, front + 2.4]}>
         <boxGeometry args={[7, 0.35, 4]} />
-        <meshLambertMaterial color={STONE} />
+        <meshLambertMaterial color={stone} />
       </mesh>
       <mesh position={[0, 3.38, front + 2.4]}>
         <boxGeometry args={[6.6, 0.08, 3.6]} />
@@ -177,3 +195,5 @@ export default function Building() {
     </group>
   );
 }
+
+export default memo(Building);

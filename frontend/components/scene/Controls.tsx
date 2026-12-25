@@ -1,33 +1,115 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { MathUtils, type PerspectiveCamera, Spherical, Vector3 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { floorY } from "@/libs/building";
 
-/** Turns and zooms the camera around the building. It starts further away on narrow screens to fit below the header. */
-export default function Controls() {
+const FLIGHT_SECONDS = 1.3;
+/** The same width as in globals.css: below it the floor panel lies at the bottom, above it at the right */
+const PANEL_BELOW = 700;
+const PANEL_WIDTH = 360;
+const PANEL_HEIGHT = 0.48;
+
+interface Flight {
+  time: number;
+  fromPosition: Vector3;
+  toPosition: Vector3;
+  fromTarget: Vector3;
+  toTarget: Vector3;
+}
+
+/** Turns and zooms the camera around the building or, when a floor is open, above its rooms */
+export default function Controls({ floor }: { floor: number | null }) {
   const get = useThree((state) => state.get);
-  const isPortrait = useThree((state) => state.size.width < state.size.height);
-  const ref = useRef<OrbitControls>(null);
+  const size = useThree((state) => state.size);
+  const isPortrait = size.width < size.height;
+  const controlsRef = useRef<OrbitControls>(null);
+  const flightRef = useRef<Flight>(null);
+  /** 0 outside, 1 when the picture is fully moved aside for the floor panel */
+  const shiftRef = useRef(0);
 
   useLayoutEffect(() => {
     const { camera, gl } = get();
-    const distance = isPortrait ? 1.2 : 1;
-    camera.position.set(50 * distance, 15, 92 * distance);
-
+    camera.position.set(50, 15, 92);
     const controls = new OrbitControls(camera, gl.domElement);
-    controls.target.set(0, isPortrait ? 38 : 35, 0);
-    controls.enablePan = false;
+    controls.target.set(0, 35, 0);
     controls.enableDamping = true;
-    // Keep the camera above the ground, outside the building and inside the ring of city buildings
-    controls.minPolarAngle = 0.9;
-    controls.maxPolarAngle = 1.78;
-    controls.minDistance = 50;
-    controls.maxDistance = 130;
-    controls.update();
-    ref.current = controls;
-    return () => controls.dispose();
-  }, [get, isPortrait]);
+    controlsRef.current = controls;
+    return () => {
+      controlsRef.current = null;
+      controls.dispose();
+    };
+  }, [get]);
 
-  useFrame(() => ref.current?.update());
+  useEffect(() => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+    const { camera, size } = get();
+    const direction = new Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    const target = new Vector3();
+    let distance: number;
+
+    if (floor) {
+      const freeWidth = size.width > PANEL_BELOW ? size.width - PANEL_WIDTH : size.width;
+      distance = Math.max(36, 17 / (Math.tan(MathUtils.degToRad(22.5)) * (freeWidth / size.height)));
+      target.set(0, floorY(floor), 0);
+      direction.set(distance, 0.82, direction.theta);
+    } else {
+      // Further away on narrow screens to fit below the header
+      distance = isPortrait ? 125.6 : 104.7;
+      target.set(0, isPortrait ? 38 : 35, 0);
+      direction.set(distance, isPortrait ? 1.755 : 1.763, direction.theta);
+    }
+
+    // Keep the camera above the ground, outside the building and inside the ring of city buildings
+    controls.minPolarAngle = floor ? 0.1 : 0.9;
+    controls.maxPolarAngle = floor ? 1.3 : 1.78;
+    controls.minDistance = floor ? 9 : 50;
+    controls.maxDistance = floor ? Math.min(distance * 1.4, 130) : 130;
+    // Inside, zooming goes to the room under the pointer
+    controls.zoomToCursor = Boolean(floor);
+    controls.enablePan = Boolean(floor);
+    controls.maxTargetRadius = floor ? 13 : Infinity;
+    controls.cursor.copy(target);
+    controls.enabled = false;
+
+    const skipFlight = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    flightRef.current = {
+      time: skipFlight ? FLIGHT_SECONDS : 0,
+      fromPosition: camera.position.clone(),
+      toPosition: new Vector3().setFromSpherical(direction).add(target),
+      fromTarget: controls.target.clone(),
+      toTarget: target,
+    };
+  }, [get, floor, isPortrait]);
+
+  useFrame((state, delta) => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+    const flight = flightRef.current;
+    if (flight) {
+      flight.time += Math.min(delta, 0.05);
+      const progress = MathUtils.smootherstep(flight.time, 0, FLIGHT_SECONDS);
+      state.camera.position.lerpVectors(flight.fromPosition, flight.toPosition, progress);
+      controls.target.lerpVectors(flight.fromTarget, flight.toTarget, progress);
+      state.camera.lookAt(controls.target);
+      shiftRef.current = floor ? Math.max(shiftRef.current, progress) : Math.min(shiftRef.current, 1 - progress);
+      if (progress < 1) return shiftCamera(state.camera as PerspectiveCamera, state.size, shiftRef.current);
+      flightRef.current = null;
+      controls.enabled = true;
+    }
+    shiftCamera(state.camera as PerspectiveCamera, state.size, shiftRef.current);
+    controls.update();
+  });
 
   return null;
+}
+
+/** Moves the picture aside, so the floor panel does not cover the rooms */
+function shiftCamera(camera: PerspectiveCamera, { width, height }: { width: number; height: number }, amount: number) {
+  const x = width > PANEL_BELOW ? (PANEL_WIDTH / 2) * amount : 0;
+  const y = width > PANEL_BELOW ? 0 : ((height * PANEL_HEIGHT) / 2) * amount;
+  const { view } = camera;
+  if (view && view.offsetX === x && view.offsetY === y && view.fullWidth === width && view.fullHeight === height) return;
+  camera.setViewOffset(width, height, x, y, width, height);
 }
