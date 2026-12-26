@@ -168,7 +168,10 @@ export function buildWalls(apartments: PlacedApartment[]): FloorWalls {
   for (const edge of edges) {
     const last = runs.at(-1);
     const isNext =
-      last && last.edge.alongX === edge.alongX && last.edge.line === edge.line && last.edge.at + last.length === edge.at;
+      last &&
+      last.edge.alongX === edge.alongX &&
+      last.edge.line === edge.line &&
+      last.edge.at + last.length === edge.at;
     if (isNext) last.length++;
     else runs.push({ edge, length: 1 });
   }

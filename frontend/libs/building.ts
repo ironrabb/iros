@@ -17,8 +17,7 @@ export const BUILDING_HEIGHT = LOBBY_HEIGHT + FLOORS * FLOOR_HEIGHT;
 export const floorY = (floor: number) => LOBBY_HEIGHT + (floor - 1) * FLOOR_HEIGHT;
 
 /** Floor at the given height, the closest one if the height is outside the floors */
-export const floorAt = (y: number) =>
-  Math.min(Math.max(Math.floor((y - LOBBY_HEIGHT) / FLOOR_HEIGHT) + 1, 1), FLOORS);
+export const floorAt = (y: number) => Math.min(Math.max(Math.floor((y - LOBBY_HEIGHT) / FLOOR_HEIGHT) + 1, 1), FLOORS);
 
 /** Balconies of every floor are shifted a little, which gives the building its wavy shape */
 export const balconyPosition = (floor: number): [number, number, number] => [

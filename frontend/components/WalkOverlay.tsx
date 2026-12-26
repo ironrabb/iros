@@ -13,8 +13,7 @@ export default function WalkOverlay({ joystickRef, onExit }: WalkOverlayProps) {
 
   useEffect(() => {
     // The first Escape only gives the cursor back
-    const exitOnEscape = (event: KeyboardEvent) =>
-      event.key === "Escape" && !document.pointerLockElement && onExit();
+    const exitOnEscape = (event: KeyboardEvent) => event.key === "Escape" && !document.pointerLockElement && onExit();
     window.addEventListener("keydown", exitOnEscape);
     return () => window.removeEventListener("keydown", exitOnEscape);
   }, [onExit]);

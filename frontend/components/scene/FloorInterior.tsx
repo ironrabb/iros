@@ -10,15 +10,7 @@ import {
   SphereGeometry,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import {
-  BUILDING_DEPTH,
-  BUILDING_WIDTH,
-  CEILING,
-  floorY,
-  noise,
-  ROOM_FLOOR,
-  WALL_CUT,
-} from "@/libs/building";
+import { BUILDING_DEPTH, BUILDING_WIDTH, CEILING, floorY, noise, ROOM_FLOOR, WALL_CUT } from "@/libs/building";
 import { buildWalls, glassOutline, isCore, type PlacedApartment } from "@/libs/floorPlan";
 import { type Furniture, furnishFloor } from "@/libs/furniture";
 import { bandGeometry, wallGeometry } from "@/libs/geometry";
@@ -158,7 +150,9 @@ export default function FloorInterior({ floor, apartments, isWalking, children }
     const wallItems = (y: number, height: number, extra: number): Instance[] =>
       walls.map(({ x, z, length, alongX }) => ({
         position: [x, y + height / 2, z],
-        scale: alongX ? [length + WALL_END + extra, height, WALL + extra] : [WALL + extra, height, length + WALL_END + extra],
+        scale: alongX
+          ? [length + WALL_END + extra, height, WALL + extra]
+          : [WALL + extra, height, length + WALL_END + extra],
       }));
     return {
       furniture,

@@ -58,16 +58,15 @@ const parapets = [
 const balconies: Instance[] = Array.from({ length: FLOORS }, (_, index) => ({
   position: balconyPosition(index + 1),
 }));
-const parapetItems = parapets.map((_, variant) =>
-  balconies.filter((_, index) => index % parapets.length === variant),
-);
+const parapetItems = parapets.map((_, variant) => balconies.filter((_, index) => index % parapets.length === variant));
 const balconyLights: Instance[] = balconies.map(({ position: [x, y, z] }) => ({ position: [x, y - 0.09, z] }));
 
 const fins: Instance[] = [];
 for (let x = -16; x <= 16; x += 1.3) {
   for (const side of [-1, 1]) {
     const isHall = side === 1 && Math.abs(x) < 8.5;
-    if (!isHall) fins.push({ position: [x, LOBBY_HEIGHT / 2, side * (PODIUM_DEPTH / 2 + 0.25)], scale: [0.35, 9, 0.5] });
+    if (!isHall)
+      fins.push({ position: [x, LOBBY_HEIGHT / 2, side * (PODIUM_DEPTH / 2 + 0.25)], scale: [0.35, 9, 0.5] });
   }
 }
 for (let z = -12; z <= 12; z += 1.3) {

@@ -119,6 +119,7 @@ function shiftCamera(camera: PerspectiveCamera, { width, height }: { width: numb
   const x = width > PANEL_BELOW ? (PANEL_WIDTH / 2) * amount : 0;
   const y = width > PANEL_BELOW ? 0 : ((height * PANEL_HEIGHT) / 2) * amount;
   const { view } = camera;
-  if (view && view.offsetX === x && view.offsetY === y && view.fullWidth === width && view.fullHeight === height) return;
+  if (view && view.offsetX === x && view.offsetY === y && view.fullWidth === width && view.fullHeight === height)
+    return;
   camera.setViewOffset(width, height, x, y, width, height);
 }

@@ -22,7 +22,10 @@ export default function FloorPanel({ floor, apartmentId, onSelect, onSignIn, onW
   const chosen = apartments?.find((apartment) => apartment._id === apartmentId);
 
   return (
-    <aside className="panel" aria-label={chosen ? `Apartment ${chosen.apartmentNumber}` : `Apartments on floor ${floor}`}>
+    <aside
+      className="panel"
+      aria-label={chosen ? `Apartment ${chosen.apartmentNumber}` : `Apartments on floor ${floor}`}
+    >
       <button type="button" className="close" aria-label="Close" onClick={onClose}>
         ×
       </button>

@@ -28,11 +28,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(
     () =>
       new ApolloClient({
-        link: ApolloLink.from([
-          errorLink,
-          authLink,
-          new HttpLink({ uri: API_URL }),
-        ]),
+        link: ApolloLink.from([errorLink, authLink, new HttpLink({ uri: API_URL })]),
         cache: new InMemoryCache(),
       }),
   );
