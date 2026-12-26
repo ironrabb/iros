@@ -36,6 +36,7 @@ body {
   border: 1px solid var(--blue);
   border-radius: 2rem;
   background: rgb(11 13 26 / 85%);
+  font-size: 1.25rem;
   white-space: nowrap;
   /* Hidden until the scene puts it next to the floor */
   transform: translateX(-100vw);
@@ -415,7 +416,7 @@ select {
 /* A mouse has the keyboard next to it, fingers need the joystick */
 @media (hover: hover) {
   .joystick,
-  .walk .touch {
+  .touch {
     display: none;
   }
 }
@@ -423,6 +424,17 @@ select {
 @media (hover: none) {
   .walk .keys {
     display: none;
+  }
+
+  .floor {
+    min-height: 2.75rem;
+    font-size: 1.1rem;
+    pointer-events: auto;
+  }
+
+  .floor .touch {
+    color: var(--blue);
+    font-weight: 600;
   }
 }
 

@@ -34,7 +34,7 @@ interface FloorPickerProps {
   onSelect: (floor: number | null) => void;
 }
 
-/** Highlights the given floor and reports which one is under the mouse, clicked or tapped */
+/** Highlights the given floor and reports which one is under the mouse, tapped or chosen */
 export default function FloorPicker({ floor, labelRef, onHover, onSelect }: FloorPickerProps) {
   // Keeps the label at the right edge of the floor while the building turns, but always on the screen
   useFrame(({ camera, size }) => {
@@ -52,6 +52,9 @@ export default function FloorPicker({ floor, labelRef, onHover, onSelect }: Floo
     label.style.transform = `translate(${left}px, ${top}px)`;
   });
 
+  // The mouse has already highlighted the floor. A finger does it with the first tap and opens the floor with the second.
+  const choose = (next: number) => (next === floor ? onSelect(next) : onHover(next));
+
   return (
     <group>
       <mesh
@@ -60,8 +63,9 @@ export default function FloorPicker({ floor, labelRef, onHover, onSelect }: Floo
         visible={false}
         // A pressed button or finger means that the building is being turned
         onPointerMove={(event) => event.buttons === 0 && onHover(floorAt(event.point.y))}
-        onPointerOut={() => onHover(null)}
-        onClick={(event) => event.delta < 6 && onSelect(floorAt(event.point.y))}
+        // A lifted finger also leaves the building, but its floor stays highlighted
+        onPointerOut={(event) => event.pointerType === "mouse" && onHover(null)}
+        onClick={(event) => event.delta < 6 && choose(floorAt(event.point.y))}
         onPointerMissed={() => onSelect(null)}
       />
       {floor && (
