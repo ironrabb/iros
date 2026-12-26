@@ -17,7 +17,7 @@ const QUESTIONS: [question: string, answer: string][] = [
   ],
   [
     "How do I ask about an apartment?",
-    "Open the apartment, press “Contact” and leave your name and phone number. You do not need an account for this.",
+    "Open the apartment, press “Contact” and leave your name and phone number. You do not need an account for this. If you sign in first, you see your inquiries on My page.",
   ],
   [
     "What do the statuses mean?",

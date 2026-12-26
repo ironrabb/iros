@@ -1,11 +1,12 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, ObjectId } from 'mongoose';
 import { Inquiries, Inquiry } from '../../libs/dto/inquiry/inquiry';
 import { OrdinaryInquiry } from '../../libs/dto/common.input';
 import { InquiryInput } from '../../libs/dto/inquiry/inquiry.input';
 import { InquiryUpdate } from '../../libs/dto/inquiry/inquiry.update';
 import { Direction, Message } from '../../libs/enums/common.enum';
+import { T } from '../../libs/types/common';
 import { lookupApartment } from '../../libs/config';
 import { ApartmentService } from '../apartment/apartment.service';
 
@@ -16,19 +17,28 @@ export class InquiryService {
 		private readonly apartmentService: ApartmentService,
 	) {}
 
-	public async createInquiry(input: InquiryInput): Promise<Inquiry> {
+	public async createInquiry(input: InquiryInput, memberId?: ObjectId): Promise<Inquiry> {
 		await this.apartmentService.getApartment(input.apartmentId); // throws if there is no such apartment
 		try {
-			return await this.inquiryModel.create(input);
+			return await this.inquiryModel.create({ ...input, memberId });
 		} catch (err: any) {
 			console.log('Error, Service.model:', err.message);
 			throw new BadRequestException(Message.CREATE_FAILED);
 		}
 	}
 
+	public async getMyInquiries(memberId: ObjectId, input: OrdinaryInquiry): Promise<Inquiries> {
+		return await this.findInquiries({ memberId }, input);
+	}
+
 	public async getAllInquiriesByAdmin(input: OrdinaryInquiry): Promise<Inquiries> {
+		return await this.findInquiries({}, input);
+	}
+
+	private async findInquiries(match: T, input: OrdinaryInquiry): Promise<Inquiries> {
 		const result = await this.inquiryModel
 			.aggregate([
+				{ $match: match },
 				{ $sort: { createdAt: Direction.DESC, _id: Direction.DESC } },
 				{
 					$facet: {

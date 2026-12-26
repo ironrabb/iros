@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import MemberPage from "@/components/MemberPage";
 import MyFavorites from "@/components/MyFavorites";
+import MyInquiries from "@/components/MyInquiries";
 
 export const metadata: Metadata = {
   title: "My page - Iros",
@@ -9,8 +10,9 @@ export const metadata: Metadata = {
 
 export default function My() {
   return (
-    <MemberPage title="My page" hint="Sign in to see your favorite apartments.">
+    <MemberPage title="My page" hint="Sign in to see your favorite apartments and inquiries.">
       <MyFavorites />
+      <MyInquiries />
     </MemberPage>
   );
 }

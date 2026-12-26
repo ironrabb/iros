@@ -129,6 +129,24 @@ export const GET_INQUIRIES: TypedDocumentNode<
   }
 `;
 
+// shortcut: only the latest 100 inquiries, add pages when a member can have more
+export const GET_MY_INQUIRIES: TypedDocumentNode<{
+  getMyInquiries: { list: (Omit<Inquiry, "inquiryName" | "inquiryPhone"> & { apartmentId: string })[] };
+}> = gql`
+  query GetMyInquiries {
+    getMyInquiries(input: { page: 1, limit: 100 }) {
+      list {
+        _id
+        inquiryMessage
+        inquiryStatus
+        apartmentId
+        apartmentNumber
+        createdAt
+      }
+    }
+  }
+`;
+
 /** The answer has the id, so Apollo updates the inquiry in the list by itself */
 export const UPDATE_INQUIRY: TypedDocumentNode<
   { updateInquiryByAdmin: Pick<Inquiry, "_id" | "inquiryStatus"> },

@@ -2,13 +2,12 @@
 
 import { useMutation, useQuery } from "@apollo/client/react";
 import { useState } from "react";
+import { formatDate } from "@/libs/dates";
 import { errorCode } from "@/libs/errors";
 import { GET_INQUIRIES, type Inquiry, type InquiryStatus, UPDATE_INQUIRY } from "@/libs/queries";
 
 const LIMIT = 20;
 const LABELS: Record<InquiryStatus, string> = { NEW: "New", PROCESSED: "Contacted" };
-
-const date = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
 
 /** Status of an inquiry and a button that changes it, also back after a mistake */
 function StatusSwitch({ inquiry: { _id, inquiryName, inquiryStatus } }: { inquiry: Inquiry }) {
@@ -72,7 +71,7 @@ export default function InquiryList() {
         <tbody>
           {list.map((inquiry) => (
             <tr key={inquiry._id}>
-              <td>{date.format(new Date(inquiry.createdAt))}</td>
+              <td>{formatDate(inquiry.createdAt)}</td>
               <td className="number">{inquiry.apartmentNumber}</td>
               <td>{inquiry.inquiryName}</td>
               <td>

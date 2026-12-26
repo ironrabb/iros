@@ -31,6 +31,12 @@ const InquirySchema = new Schema(
 			required: true,
 			ref: 'Apartment',
 		},
+
+		// Guests leave inquiries too
+		memberId: {
+			type: Schema.Types.ObjectId,
+			ref: 'Member',
+		},
 	},
 	{ timestamps: true, collection: 'inquiries' },
 );
