@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import AdminView from "@/components/AdminView";
+import InquiryList from "@/components/InquiryList";
+import MemberPage from "@/components/MemberPage";
 
 export const metadata: Metadata = {
   title: "Inquiries - Iros",
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function Admin() {
-  return <AdminView />;
+  return (
+    <MemberPage title="Inquiries" hint="This page is for the administrator.">
+      <InquiryList />
+    </MemberPage>
+  );
 }

@@ -1,3 +1,5 @@
+"use client";
+
 import { useMutation, useQuery } from "@apollo/client/react";
 import { useState } from "react";
 import { errorCode } from "@/libs/errors";
@@ -85,7 +87,7 @@ export default function InquiryList() {
         </tbody>
       </table>
       {pages > 1 && (
-        <nav aria-label="Pages">
+        <nav className="pages" aria-label="Pages">
           <button type="button" className="link" disabled={page === 1} onClick={() => setPage(page - 1)}>
             ← Newer
           </button>

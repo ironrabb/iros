@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useMember } from "@/libs/auth";
 import { FLOORS } from "@/libs/building";
-import AccountMenu from "./AccountMenu";
+import SiteMenu from "./SiteMenu";
 import ApartmentSummary from "./ApartmentSummary";
 import AuthDialog from "./AuthDialog";
 import FavoritesPanel from "./FavoritesPanel";
@@ -14,9 +14,14 @@ import WalkOverlay from "./WalkOverlay";
 
 const floors = Array.from({ length: FLOORS }, (_, index) => FLOORS - index);
 
-export default function BuildingView() {
-  const [floor, setFloor] = useState<number | null>(null);
-  const [apartmentId, setApartmentId] = useState<string | null>(null);
+interface BuildingViewProps {
+  initialFloor: number | null;
+  initialApartmentId: string | null;
+}
+
+export default function BuildingView({ initialFloor, initialApartmentId }: BuildingViewProps) {
+  const [floor, setFloor] = useState(initialFloor);
+  const [apartmentId, setApartmentId] = useState(initialApartmentId);
 
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
@@ -67,7 +72,7 @@ export default function BuildingView() {
                 </option>
               ))}
             </select>
-            <AccountMenu onSignIn={() => setIsAuthOpen(true)} onFavorites={() => setIsFavoritesOpen(true)} />
+            <SiteMenu onSignIn={() => setIsAuthOpen(true)} onFavorites={() => setIsFavoritesOpen(true)} />
           </header>
           {isFavoritesOpen && member ? (
             <FavoritesPanel

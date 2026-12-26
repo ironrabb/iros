@@ -100,18 +100,21 @@ select {
 }
 
 .panel h2,
+.page h2,
 .dialog h2 {
   margin: 0;
   font-size: 1.5rem;
 }
 
-.panel ul {
+.panel ul,
+.page ul {
   margin: 0.75rem 0 0;
   padding: 0;
   list-style: none;
 }
 
-.panel li button {
+.panel li button,
+.page li button {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 0.25rem 1rem;
@@ -123,7 +126,8 @@ select {
   text-align: left;
 }
 
-.panel li button:hover {
+.panel li button:hover,
+.page li button:hover {
   background: rgb(46 200 255 / 12%);
 }
 
@@ -245,34 +249,66 @@ select {
   color: #ff5b74;
 }
 
-.account {
+header .account {
   position: absolute;
   top: 1.25rem;
   right: 1.5rem;
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  pointer-events: auto;
 }
 
-.account button,
-.account a {
-  box-sizing: border-box;
-  min-height: 2.75rem;
-  padding: 0 1rem;
+.burger {
+  width: 2.75rem;
+  height: 2.75rem;
   border: 1px solid rgb(232 234 246 / 30%);
   border-radius: 0.5rem;
   background: var(--background);
+  font-size: 1.25rem;
+  line-height: 1;
+  pointer-events: auto;
 }
 
-.account a {
-  padding: 0.65rem 1rem;
+.menu {
+  position: absolute;
+  inset: 4.5rem 1.5rem auto auto;
+  box-sizing: border-box;
+  width: 13rem;
+  margin: 0;
+  padding: 0.5rem;
+  border: 1px solid rgb(46 200 255 / 40%);
+  border-radius: 0.75rem;
+  background: var(--background);
+  color: var(--text);
+  pointer-events: auto;
+}
+
+/* Below the button of a centered page on a wide screen */
+.page .menu {
+  right: max(1.5rem, calc((100% - 75rem) / 2 + 1.5rem));
+}
+
+.menu .hint {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+}
+
+.menu a,
+.menu button {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
   color: inherit;
+  line-height: 1.45;
+  text-align: left;
   text-decoration: none;
 }
 
-.nick {
-  margin-right: 0.5rem;
+.menu a:hover,
+.menu button:hover {
+  background: rgb(46 200 255 / 12%);
 }
 
 .panel dl {
@@ -324,13 +360,13 @@ select {
     padding: 0.35rem 0.6rem;
   }
 
-  .account {
+  header .account {
     top: 1rem;
     right: 1rem;
   }
 
-  .nick {
-    display: none;
+  header .menu {
+    inset: 4.25rem 1rem auto auto;
   }
 
   .panel {
@@ -438,69 +474,105 @@ select {
   }
 }
 
-.admin {
+.page {
   box-sizing: border-box;
   max-width: 75rem;
   margin: 0 auto;
   padding: 1.25rem 1.5rem 3rem;
 }
 
-.admin nav {
+.page .pages,
+.top {
   display: flex;
-  gap: 1rem;
   align-items: center;
   justify-content: space-between;
   min-height: 2.75rem;
 }
 
-.admin a {
+.page section {
+  max-width: 40rem;
+  margin-top: 1.5rem;
+}
+
+.page details {
+  max-width: 45rem;
+  border-bottom: 1px solid rgb(232 234 246 / 15%);
+}
+
+.page summary {
+  padding: 1rem 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.page details p {
+  padding: 0 0 1.25rem;
+  color: #c3c7da;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.page h1 {
+  margin-top: 1rem;
+}
+
+.page table a {
   color: var(--blue);
 }
 
-.admin .link:disabled {
+.top > a {
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--blue);
+  border-radius: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.page .link:disabled {
   color: #a3a8c0;
   cursor: default;
 }
 
-.admin .primary {
+.page .primary {
   max-width: 20rem;
 }
 
-.admin table {
+.page table {
   width: 100%;
   margin: 1.25rem 0;
   border-collapse: collapse;
 }
 
-.admin th {
+.page th {
   color: #a3a8c0;
   font-weight: 400;
   text-align: left;
 }
 
-.admin th,
-.admin td {
+.page th,
+.page td {
   padding: 0.75rem 1rem 0.75rem 0;
   border-bottom: 1px solid rgb(232 234 246 / 15%);
   vertical-align: top;
 }
 
-.admin td:not(.message) {
+.page td:not(.message) {
   white-space: nowrap;
 }
 
-.admin td:nth-child(3),
-.admin .message {
+.page td:nth-child(3),
+.page .message {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
-.admin .new {
+.page .new {
   color: #5fe39a;
   font-weight: 600;
 }
 
-.admin .mark {
+.page .mark {
   display: block;
   min-height: 2.75rem;
   margin-top: 0.4rem;
@@ -510,34 +582,34 @@ select {
   background: none;
 }
 
-.admin .mark:disabled {
+.page .mark:disabled {
   opacity: 0.6;
   cursor: wait;
 }
 
-.admin td [role="alert"] {
+.page td [role="alert"] {
   color: #ff8b9c;
 }
 
 @media (max-width: 700px) {
   /* Every inquiry becomes a card */
-  .admin thead {
+  .page thead {
     display: none;
   }
 
-  .admin tr {
+  .page tr {
     display: block;
     padding: 0.75rem 0;
     border-bottom: 1px solid rgb(232 234 246 / 15%);
   }
 
-  .admin td {
+  .page td {
     display: block;
     padding: 0.15rem 0;
     border: 0;
   }
 
-  .admin td:empty {
+  .page td:empty {
     display: none;
   }
 }
