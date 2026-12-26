@@ -8,6 +8,11 @@ import { useEffect, useState } from "react";
 import { getMember, setMember, subscribeMember } from "@/libs/auth";
 import { errorCode } from "@/libs/errors";
 
+// In development the API runs on the computer that serves the site, a phone opens it by the address in the network
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ??
+  `http://${typeof window === "undefined" ? "localhost" : window.location.hostname}:3007/graphql`;
+
 const authLink = new SetContextLink(({ headers }) => {
   const token = typeof window === "undefined" ? null : getMember()?.accessToken;
   return { headers: token ? { ...headers, authorization: `Bearer ${token}` } : headers };
@@ -26,7 +31,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         link: ApolloLink.from([
           errorLink,
           authLink,
-          new HttpLink({ uri: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3007/graphql" }),
+          new HttpLink({ uri: API_URL }),
         ]),
         cache: new InMemoryCache(),
       }),
