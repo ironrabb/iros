@@ -80,6 +80,21 @@ export const GET_FLOOR_ROOMS: TypedDocumentNode<{ getApartments: { list: FloorAp
   }
 `;
 
+type ApartmentUpdate = Pick<Apartment, "_id" | "apartmentStatus">;
+
+/** The answer has the id, so the lists and the building show the new status by themselves */
+export const UPDATE_APARTMENT: TypedDocumentNode<
+  { updateApartmentByAdmin: ApartmentUpdate & { __typename: "Apartment" } },
+  { input: ApartmentUpdate }
+> = gql`
+  mutation UpdateApartment($input: ApartmentUpdate!) {
+    updateApartmentByAdmin(input: $input) {
+      _id
+      apartmentStatus
+    }
+  }
+`;
+
 export interface InquiryInput {
   apartmentId: string;
   inquiryName: string;

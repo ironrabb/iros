@@ -528,6 +528,34 @@ header .account {
   margin-top: 1.5rem;
 }
 
+.page .next {
+  margin-top: 2.5rem;
+}
+
+.statuses li {
+  padding: 0.5rem 0;
+  border-top: 1px solid rgb(232 234 246 / 15%);
+}
+
+.statuses label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.statuses select {
+  min-height: 2.75rem;
+}
+
+.statuses li select {
+  margin: 0;
+}
+
+.statuses [role="alert"] {
+  color: #ff8b9c;
+  font-size: 1rem;
+}
+
 .page details {
   max-width: 45rem;
   border-bottom: 1px solid rgb(232 234 246 / 15%);

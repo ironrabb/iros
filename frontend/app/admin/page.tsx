@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import InquiryList from "@/components/InquiryList";
+import AdminPanel from "@/components/AdminPanel";
 import MemberPage from "@/components/MemberPage";
 
 export const metadata: Metadata = {
-  title: "Inquiries - Iros",
+  title: "Admin - Iros",
   robots: { index: false },
 };
 
 export default function Admin() {
   return (
-    <MemberPage title="Inquiries" hint="This page is for the administrator.">
-      <InquiryList />
+    <MemberPage title="Admin" hint="This page is for the administrator.">
+      <AdminPanel />
     </MemberPage>
   );
 }
