@@ -500,6 +500,25 @@ select {
   font-weight: 600;
 }
 
+.admin .mark {
+  display: block;
+  min-height: 2.75rem;
+  margin-top: 0.4rem;
+  padding: 0 1rem;
+  border: 1px solid var(--blue);
+  border-radius: 0.5rem;
+  background: none;
+}
+
+.admin .mark:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.admin td [role="alert"] {
+  color: #ff8b9c;
+}
+
 @media (max-width: 700px) {
   /* Every inquiry becomes a card */
   .admin thead {

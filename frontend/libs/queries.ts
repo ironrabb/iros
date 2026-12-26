@@ -129,6 +129,19 @@ export const GET_INQUIRIES: TypedDocumentNode<
   }
 `;
 
+/** The answer has the id, so Apollo updates the inquiry in the list by itself */
+export const UPDATE_INQUIRY: TypedDocumentNode<
+  { updateInquiryByAdmin: Pick<Inquiry, "_id" | "inquiryStatus"> },
+  { input: Pick<Inquiry, "_id" | "inquiryStatus"> }
+> = gql`
+  mutation UpdateInquiry($input: InquiryUpdate!) {
+    updateInquiryByAdmin(input: $input) {
+      _id
+      inquiryStatus
+    }
+  }
+`;
+
 interface MemberInput {
   memberNick: string;
   memberPassword: string;

@@ -1,12 +1,36 @@
-import { useQuery } from "@apollo/client/react";
+import { useMutation, useQuery } from "@apollo/client/react";
 import { useState } from "react";
 import { errorCode } from "@/libs/errors";
-import { GET_INQUIRIES, type InquiryStatus } from "@/libs/queries";
+import { GET_INQUIRIES, type Inquiry, type InquiryStatus, UPDATE_INQUIRY } from "@/libs/queries";
 
 const LIMIT = 20;
 const LABELS: Record<InquiryStatus, string> = { NEW: "New", PROCESSED: "Contacted" };
 
 const date = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
+
+/** Status of an inquiry and a button that changes it, also back after a mistake */
+function StatusSwitch({ inquiry: { _id, inquiryName, inquiryStatus } }: { inquiry: Inquiry }) {
+  const [update, { loading, error }] = useMutation(UPDATE_INQUIRY);
+  const next: InquiryStatus = inquiryStatus === "NEW" ? "PROCESSED" : "NEW";
+  const action = `Mark as ${LABELS[next].toLowerCase()}`;
+
+  return (
+    <>
+      <span className={inquiryStatus === "NEW" ? "new" : undefined}>{LABELS[inquiryStatus]}</span>
+      <button
+        type="button"
+        className="mark"
+        aria-label={`${action}: ${inquiryName}`}
+        disabled={loading}
+        // The error is shown under the button
+        onClick={() => update({ variables: { input: { _id, inquiryStatus: next } } }).catch(() => {})}
+      >
+        {action}
+      </button>
+      {error && <span role="alert">Not saved. Please try again.</span>}
+    </>
+  );
+}
 
 export default function InquiryList() {
   const [page, setPage] = useState(1);
@@ -53,7 +77,9 @@ export default function InquiryList() {
                 <a href={`tel:${inquiry.inquiryPhone.replace(/[^\d+]/g, "")}`}>{inquiry.inquiryPhone}</a>
               </td>
               <td className="message">{inquiry.inquiryMessage}</td>
-              <td className={inquiry.inquiryStatus === "NEW" ? "new" : undefined}>{LABELS[inquiry.inquiryStatus]}</td>
+              <td>
+                <StatusSwitch inquiry={inquiry} />
+              </td>
             </tr>
           ))}
         </tbody>
