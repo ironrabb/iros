@@ -30,6 +30,7 @@ interface SceneProps {
   apartmentId: string | null;
   onSelectApartment: (apartmentId: string | null) => void;
   isWalking: boolean;
+  isPanelFolded: boolean;
   joystickRef: RefObject<Move>;
 }
 
@@ -39,6 +40,7 @@ export default function Scene({
   apartmentId,
   onSelectApartment,
   isWalking,
+  isPanelFolded,
   joystickRef,
 }: SceneProps) {
   const [hovered, setHovered] = useState<number | null>(null);
@@ -68,7 +70,7 @@ export default function Scene({
         {isWalking && selected && apartments && apartment ? (
           <Walker floor={selected} apartment={apartment} apartments={apartments} joystickRef={joystickRef} />
         ) : (
-          <Controls floor={selected} apartment={apartment} />
+          <Controls floor={selected} apartment={apartment} isPanelFolded={isPanelFolded} />
         )}
         {surroundings}
         {/* Outside, the warm ground color imitates the light that shines up on the balconies */}

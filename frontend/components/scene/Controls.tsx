@@ -22,10 +22,11 @@ interface Flight {
 interface ControlsProps {
   floor: number | null;
   apartment: PlacedApartment | null;
+  isPanelFolded: boolean;
 }
 
 /** Turns and zooms the camera around the building, above an open floor or above one apartment */
-export default function Controls({ floor, apartment }: ControlsProps) {
+export default function Controls({ floor, apartment, isPanelFolded }: ControlsProps) {
   const get = useThree((state) => state.get);
   const size = useThree((state) => state.size);
   const isPortrait = size.width < size.height;
@@ -95,6 +96,8 @@ export default function Controls({ floor, apartment }: ControlsProps) {
   useFrame((state, delta) => {
     const controls = controlsRef.current;
     if (!controls) return;
+    // The panel can be folded only where it lies at the bottom
+    const isPanelOpen = floor !== null && !(isPanelFolded && state.size.width <= PANEL_BELOW);
     const flight = flightRef.current;
     if (flight) {
       flight.time += Math.min(delta, 0.05);
@@ -102,11 +105,12 @@ export default function Controls({ floor, apartment }: ControlsProps) {
       state.camera.position.lerpVectors(flight.fromPosition, flight.toPosition, progress);
       controls.target.lerpVectors(flight.fromTarget, flight.toTarget, progress);
       state.camera.lookAt(controls.target);
-      shiftRef.current = floor ? Math.max(shiftRef.current, progress) : Math.min(shiftRef.current, 1 - progress);
+      shiftRef.current = isPanelOpen ? Math.max(shiftRef.current, progress) : Math.min(shiftRef.current, 1 - progress);
       if (progress < 1) return shiftCamera(state.camera as PerspectiveCamera, state.size, shiftRef.current);
       flightRef.current = null;
       controls.enabled = true;
     }
+    shiftRef.current = MathUtils.damp(shiftRef.current, isPanelOpen ? 1 : 0, 8, delta);
     shiftCamera(state.camera as PerspectiveCamera, state.size, shiftRef.current);
     controls.update();
   });

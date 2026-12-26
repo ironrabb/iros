@@ -26,11 +26,13 @@ export default function BuildingView({ initialFloor, initialApartmentId }: Build
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
   const [isWalking, setIsWalking] = useState(false);
+  const [isFolded, setIsFolded] = useState(false);
   const joystickRef = useRef<Move>({ side: 0, forward: 0 });
   const stopWalking = useCallback(() => setIsWalking(false), []);
   const member = useMember();
 
   const show = (nextFloor: number | null, nextApartmentId: string | null) => {
+    if (nextFloor !== floor) setIsFolded(false);
     setFloor(nextFloor);
     setApartmentId(nextApartmentId);
     setIsFavoritesOpen(false);
@@ -47,6 +49,7 @@ export default function BuildingView({ initialFloor, initialApartmentId }: Build
           apartmentId={apartmentId}
           onSelectApartment={selectApartment}
           isWalking={isWalking}
+          isPanelFolded={isFolded}
           joystickRef={joystickRef}
         />
       </div>
@@ -84,6 +87,8 @@ export default function BuildingView({ initialFloor, initialApartmentId }: Build
               <FloorPanel
                 floor={floor}
                 apartmentId={apartmentId}
+                isFolded={isFolded}
+                onFold={() => setIsFolded(!isFolded)}
                 onSelect={selectApartment}
                 onSignIn={() => setIsAuthOpen(true)}
                 onWalk={() => setIsWalking(true)}

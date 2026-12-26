@@ -339,6 +339,10 @@ header .account {
   line-height: 1;
 }
 
+.fold {
+  display: none;
+}
+
 .price {
   font-size: 1.25rem;
   font-weight: 700;
@@ -375,6 +379,36 @@ header .account {
     max-height: 48dvh;
     border-radius: 1rem 1rem 0 0;
     transform: none;
+  }
+
+  .fold {
+    position: absolute;
+    top: 0.6rem;
+    right: 3.35rem;
+    display: block;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    background: none;
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .folded {
+    overflow: hidden;
+  }
+
+  .folded > :not(h2, .fold, .close) {
+    display: none;
+  }
+
+  /* The whole line opens the panel again */
+  .folded .fold {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding-right: 4.1rem;
+    text-align: right;
   }
 
   .panel li button {

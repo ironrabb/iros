@@ -9,6 +9,9 @@ import Status from "./Status";
 interface FloorPanelProps {
   floor: number;
   apartmentId: string | null;
+  /** Only the title is left, so a phone shows more of the rooms */
+  isFolded: boolean;
+  onFold: () => void;
   onSelect: (apartmentId: string | null) => void;
   onSignIn: () => void;
   onWalk: () => void;
@@ -16,16 +19,34 @@ interface FloorPanelProps {
 }
 
 /** Apartments of the floor or, when one is chosen, its details */
-export default function FloorPanel({ floor, apartmentId, onSelect, onSignIn, onWalk, onClose }: FloorPanelProps) {
+export default function FloorPanel({
+  floor,
+  apartmentId,
+  isFolded,
+  onFold,
+  onSelect,
+  onSignIn,
+  onWalk,
+  onClose,
+}: FloorPanelProps) {
   const { data, error } = useQuery(GET_APARTMENTS);
   const apartments = data?.getApartments.list.filter((apartment) => apartment.apartmentFloor === floor);
   const chosen = apartments?.find((apartment) => apartment._id === apartmentId);
 
   return (
     <aside
-      className="panel"
+      className={isFolded ? "panel folded" : "panel"}
       aria-label={chosen ? `Apartment ${chosen.apartmentNumber}` : `Apartments on floor ${floor}`}
     >
+      <button
+        type="button"
+        className="fold"
+        aria-label={isFolded ? "Show details" : "Hide details"}
+        aria-expanded={!isFolded}
+        onClick={onFold}
+      >
+        {isFolded ? "▴" : "▾"}
+      </button>
       <button type="button" className="close" aria-label="Close" onClick={onClose}>
         ×
       </button>
