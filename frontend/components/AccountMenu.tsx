@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { setMember, useMember } from "@/libs/auth";
 import { useFavorites } from "@/libs/favorites";
 
@@ -17,6 +18,7 @@ export default function AccountMenu({ onSignIn, onFavorites }: { onSignIn: () =>
   return (
     <nav className="account">
       <span className="nick">{member.memberNick}</span>
+      {member.memberType === "ADMIN" && <Link href="/admin">Admin</Link>}
       <button type="button" aria-label="Favorites" onClick={onFavorites}>
         <span className="heart">♥</span> {favorites?.length ?? ""}
       </button>

@@ -24,8 +24,8 @@ export default function AuthDialog({ onClose }: { onClose: () => void }) {
     if (!ref.current?.open) ref.current?.showModal();
   }, []);
 
-  const finish = ({ memberNick, accessToken }: SignedMember) => {
-    setMember({ memberNick, accessToken });
+  const finish = ({ memberNick, memberType, accessToken }: SignedMember) => {
+    setMember({ memberNick, memberType, accessToken });
     onClose();
   };
 

@@ -254,12 +254,20 @@ select {
   pointer-events: auto;
 }
 
-.account button {
+.account button,
+.account a {
+  box-sizing: border-box;
   min-height: 2.75rem;
   padding: 0 1rem;
   border: 1px solid rgb(232 234 246 / 30%);
   border-radius: 0.5rem;
   background: var(--background);
+}
+
+.account a {
+  padding: 0.65rem 1rem;
+  color: inherit;
+  text-decoration: none;
 }
 
 .nick {
@@ -414,6 +422,91 @@ select {
 
 @media (hover: none) {
   .walk .keys {
+    display: none;
+  }
+}
+
+.admin {
+  box-sizing: border-box;
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 3rem;
+}
+
+.admin nav {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+}
+
+.admin a {
+  color: var(--blue);
+}
+
+.admin .link:disabled {
+  color: #a3a8c0;
+  cursor: default;
+}
+
+.admin .primary {
+  max-width: 20rem;
+}
+
+.admin table {
+  width: 100%;
+  margin: 1.25rem 0;
+  border-collapse: collapse;
+}
+
+.admin th {
+  color: #a3a8c0;
+  font-weight: 400;
+  text-align: left;
+}
+
+.admin th,
+.admin td {
+  padding: 0.75rem 1rem 0.75rem 0;
+  border-bottom: 1px solid rgb(232 234 246 / 15%);
+  vertical-align: top;
+}
+
+.admin td:not(.message) {
+  white-space: nowrap;
+}
+
+.admin td:nth-child(3),
+.admin .message {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.admin .new {
+  color: #5fe39a;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  /* Every inquiry becomes a card */
+  .admin thead {
+    display: none;
+  }
+
+  .admin tr {
+    display: block;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgb(232 234 246 / 15%);
+  }
+
+  .admin td {
+    display: block;
+    padding: 0.15rem 0;
+    border: 0;
+  }
+
+  .admin td:empty {
     display: none;
   }
 }

@@ -95,6 +95,40 @@ export const CREATE_INQUIRY: TypedDocumentNode<{ createInquiry: { _id: string } 
   }
 `;
 
+export type InquiryStatus = "NEW" | "PROCESSED";
+
+export interface Inquiry {
+  _id: string;
+  inquiryName: string;
+  inquiryPhone: string;
+  inquiryMessage: string | null;
+  inquiryStatus: InquiryStatus;
+  apartmentNumber: number | null;
+  createdAt: string;
+}
+
+export const GET_INQUIRIES: TypedDocumentNode<
+  { getAllInquiriesByAdmin: { list: Inquiry[]; metaCounter: { total: number }[] } },
+  { page: number; limit: number }
+> = gql`
+  query GetInquiries($page: Int!, $limit: Int!) {
+    getAllInquiriesByAdmin(input: { page: $page, limit: $limit }) {
+      list {
+        _id
+        inquiryName
+        inquiryPhone
+        inquiryMessage
+        inquiryStatus
+        apartmentNumber
+        createdAt
+      }
+      metaCounter {
+        total
+      }
+    }
+  }
+`;
+
 interface MemberInput {
   memberNick: string;
   memberPassword: string;
@@ -105,6 +139,7 @@ export const LOGIN: TypedDocumentNode<{ login: SignedMember }, { input: MemberIn
     login(input: $input) {
       _id
       memberNick
+      memberType
       accessToken
     }
   }
@@ -115,6 +150,7 @@ export const SIGNUP: TypedDocumentNode<{ signup: SignedMember }, { input: Member
     signup(input: $input) {
       _id
       memberNick
+      memberType
       accessToken
     }
   }
