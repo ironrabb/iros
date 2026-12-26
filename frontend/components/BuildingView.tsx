@@ -55,6 +55,8 @@ export default function BuildingView() {
             {/* The same choice as in the 3D scene, for the keyboard and screen readers */}
             <select
               aria-label="Choose a floor"
+              // Chrome on iPhone adds its own attribute before React starts, which is harmless
+              suppressHydrationWarning
               value={floor ?? ""}
               onChange={(event) => selectFloor(Number(event.target.value) || null)}
             >
