@@ -9,5 +9,6 @@ import { AuthModule } from '../auth/auth.module';
 @Module({
 	imports: [MongooseModule.forFeature([{ name: 'Like', schema: LikeSchema }]), ApartmentModule, AuthModule],
 	providers: [LikeResolver, LikeService],
+	exports: [LikeService],
 })
 export class LikeModule {}

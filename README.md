@@ -11,16 +11,19 @@ There are no payments on the site.
 - First-person walk inside an apartment: mouse and W A S D on a computer, joystick on a phone
 - Contact form for guests and members
 - Accounts with favorite apartments and the member's own inquiries
-- Admin page for inquiries and apartment statuses
+- Admin pages for inquiries, apartment statuses and members
 
 ## Pages
 
-| Page | What it is for |
-|---|---|
-| `/` | The building, floors and apartments |
-| `/my` | Favorites and inquiries of the member |
-| `/help` | Questions and answers |
-| `/admin` | Inquiries and apartment statuses, only for the administrator |
+| Page             | What it is for                                                       |
+| ---------------- | -------------------------------------------------------------------- |
+| `/`              | The building, floors and apartments                                  |
+| `/my`            | Favorites and inquiries of the member                                |
+| `/profile`       | Nickname, phone and password of the member                           |
+| `/help`          | Questions and answers                                                |
+| `/privacy`       | What the site stores about people                                    |
+| `/admin`         | Inquiries and apartment statuses, only for the administrator         |
+| `/admin/members` | Search, edit, block and delete members, only for the administrator   |
 
 ## Built with
 
@@ -41,14 +44,14 @@ cp .env.example .env
 
 Fill in `backend/.env`:
 
-| Setting | Value |
-|---|---|
-| `PORT_API` | Port of the API. In development the site expects `3007` |
-| `MONGO_DEV` | Address of your MongoDB database |
-| `MONGO_PROD` | Database for production, can stay empty in development |
-| `SECRET_TOKEN` | Any long random text, it signs the login tokens |
-| `ADMIN_NICK`, `ADMIN_PASSWORD` | The administrator account, the password needs at least 8 characters |
-| `CORS_ORIGIN` | Address of the site. Leave it empty in development to open the site from a phone too |
+| Setting                        | Value                                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------ |
+| `PORT_API`                     | Port of the API. In development the site expects `3007`                              |
+| `MONGO_DEV`                    | Address of your MongoDB database                                                     |
+| `MONGO_PROD`                   | Database for production, can stay empty in development                               |
+| `SECRET_TOKEN`                 | Any long random text, it signs the login tokens                                      |
+| `ADMIN_NICK`, `ADMIN_PASSWORD` | The administrator account, the password needs at least 8 characters                  |
+| `CORS_ORIGIN`                  | Address of the site. Leave it empty in development to open the site from a phone too |
 
 Add the apartments and the administrator to the database, then start the API:
 
@@ -89,7 +92,7 @@ frontend
 
 ## Checks
 
-| Folder | Command |
-|---|---|
-| `backend` | `npm run build` |
+| Folder     | Command                                             |
+| ---------- | --------------------------------------------------- |
+| `backend`  | `npm run build`                                     |
 | `frontend` | `npx tsc --noEmit`, `npm run lint`, `npm run build` |

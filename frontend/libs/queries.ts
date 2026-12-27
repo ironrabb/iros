@@ -265,6 +265,67 @@ export const UPDATE_PASSWORD: TypedDocumentNode<
   }
 `;
 
+export type MemberStatus = "ACTIVE" | "BLOCK";
+
+export interface Member extends Profile {
+  memberType: SignedMember["memberType"];
+  memberStatus: MemberStatus;
+  createdAt: string;
+}
+
+export interface MembersInquiry {
+  page: number;
+  limit: number;
+  sort: "createdAt" | "memberNick";
+  direction: "ASC" | "DESC";
+  text: string;
+}
+
+export const GET_MEMBERS: TypedDocumentNode<
+  { getAllMembersByAdmin: { list: Member[]; metaCounter: { total: number }[] } },
+  { input: MembersInquiry }
+> = gql`
+  query GetMembers($input: MembersInquiry!) {
+    getAllMembersByAdmin(input: $input) {
+      list {
+        _id
+        memberNick
+        memberPhone
+        memberType
+        memberStatus
+        createdAt
+      }
+      metaCounter {
+        total
+      }
+    }
+  }
+`;
+
+/** The answer has the id, so Apollo updates the member in the list by itself */
+export const UPDATE_MEMBER: TypedDocumentNode<
+  { updateMemberByAdmin: Omit<Member, "createdAt"> },
+  { input: Partial<Omit<Member, "createdAt">> & { _id: string } }
+> = gql`
+  mutation UpdateMember($input: MemberUpdate!) {
+    updateMemberByAdmin(input: $input) {
+      _id
+      memberNick
+      memberPhone
+      memberType
+      memberStatus
+    }
+  }
+`;
+
+export const DELETE_MEMBER: TypedDocumentNode<{ deleteMemberByAdmin: { _id: string } }, { memberId: string }> = gql`
+  mutation DeleteMember($memberId: String!) {
+    deleteMemberByAdmin(memberId: $memberId) {
+      _id
+    }
+  }
+`;
+
 export const GET_FAVORITES: TypedDocumentNode<{
   getFavorites: { list: { __typename: "Apartment"; _id: string }[] };
 }> = gql`

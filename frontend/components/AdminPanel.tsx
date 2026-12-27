@@ -1,6 +1,7 @@
 "use client";
 
 import { useMember } from "@/libs/auth";
+import AdminTabs from "./AdminTabs";
 import ApartmentStatuses from "./ApartmentStatuses";
 import InquiryList from "./InquiryList";
 
@@ -10,7 +11,12 @@ export default function AdminPanel() {
 
   return (
     <>
-      {isAdmin && <ApartmentStatuses />}
+      {isAdmin && (
+        <>
+          <AdminTabs />
+          <ApartmentStatuses />
+        </>
+      )}
       <h2 className="next">Inquiries</h2>
       <InquiryList />
     </>

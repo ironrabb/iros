@@ -1,6 +1,8 @@
 import { Field, InputType } from '@nestjs/graphql';
-import { IsNotEmpty, Length, Matches, MaxLength } from 'class-validator';
-import { phonePattern } from '../../config';
+import { IsIn, IsNotEmpty, IsOptional, Length, Matches, MaxLength } from 'class-validator';
+import { availableMemberSorts, phonePattern } from '../../config';
+import { Direction } from '../../enums/common.enum';
+import { OrdinaryInquiry } from '../common.input';
 
 @InputType()
 export class MemberInput {
@@ -32,4 +34,21 @@ export class LoginInput {
 	@MaxLength(72)
 	@Field(() => String)
 	memberPassword: string;
+}
+
+@InputType()
+export class MembersInquiry extends OrdinaryInquiry {
+	@IsOptional()
+	@IsIn(availableMemberSorts)
+	@Field(() => String, { nullable: true })
+	sort?: string;
+
+	@IsOptional()
+	@Field(() => Direction, { nullable: true })
+	direction?: Direction;
+
+	@IsOptional()
+	@MaxLength(50)
+	@Field(() => String, { nullable: true, description: 'Part of a nickname or of a phone number' })
+	text?: string;
 }

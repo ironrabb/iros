@@ -61,4 +61,8 @@ export class InquiryService {
 		if (!result) throw new NotFoundException(Message.NO_DATA_FOUND);
 		return result;
 	}
+
+	public async deleteByMember(memberId: ObjectId): Promise<void> {
+		await this.inquiryModel.deleteMany({ memberId }).exec();
+	}
 }

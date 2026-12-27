@@ -4,9 +4,8 @@ import { minutes, Throttle } from '@nestjs/throttler';
 import { ObjectId } from 'mongoose';
 import { MemberService } from './member.service';
 import { shapeIntoMongoObjectId } from '../../libs/config';
-import { OrdinaryInquiry } from '../../libs/dto/common.input';
 import { Member, Members } from '../../libs/dto/member/member';
-import { LoginInput, MemberInput } from '../../libs/dto/member/member.input';
+import { LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input';
 import { MemberUpdate, PasswordUpdate, ProfileUpdate } from '../../libs/dto/member/member.update';
 import { MemberType } from '../../libs/enums/member.enum';
 import { AuthMember } from '../auth/decorators/authMember.decorator';
@@ -66,7 +65,7 @@ export class MemberResolver {
 	@Roles(MemberType.ADMIN)
 	@UseGuards(RolesGuard)
 	@Query(() => Members)
-	public async getAllMembersByAdmin(@Args('input') input: OrdinaryInquiry): Promise<Members> {
+	public async getAllMembersByAdmin(@Args('input') input: MembersInquiry): Promise<Members> {
 		console.log('Query: getAllMembersByAdmin');
 		return await this.memberService.getAllMembersByAdmin(input);
 	}
@@ -81,5 +80,13 @@ export class MemberResolver {
 		console.log('Mutation: updateMemberByAdmin');
 		input._id = shapeIntoMongoObjectId(input._id);
 		return await this.memberService.updateMemberByAdmin(adminId, input);
+	}
+
+	@Roles(MemberType.ADMIN)
+	@UseGuards(RolesGuard)
+	@Mutation(() => Member, { description: 'Deletes the member with the favorites and inquiries, cannot be undone' })
+	public async deleteMemberByAdmin(@Args('memberId') input: string): Promise<Member> {
+		console.log('Mutation: deleteMemberByAdmin');
+		return await this.memberService.deleteMemberByAdmin(shapeIntoMongoObjectId(input));
 	}
 }

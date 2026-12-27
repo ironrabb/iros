@@ -48,4 +48,8 @@ export class LikeService {
 			.exec();
 		return result[0];
 	}
+
+	public async deleteByMember(memberId: ObjectId): Promise<void> {
+		await this.likeModel.deleteMany({ memberId }).exec();
+	}
 }

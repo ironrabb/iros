@@ -7,19 +7,23 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
-import { OrdinaryInquiry } from '../../libs/dto/common.input';
 import { Member, Members } from '../../libs/dto/member/member';
-import { LoginInput, MemberInput } from '../../libs/dto/member/member.input';
+import { LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input';
 import { MemberUpdate, PasswordUpdate, ProfileUpdate } from '../../libs/dto/member/member.update';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { MemberStatus, MemberType } from '../../libs/enums/member.enum';
+import { searchMatch } from '../../libs/config';
 import { AuthService } from '../auth/auth.service';
+import { InquiryService } from '../inquiry/inquiry.service';
+import { LikeService } from '../like/like.service';
 
 @Injectable()
 export class MemberService {
 	constructor(
 		@InjectModel('Member') private readonly memberModel: Model<Member>,
 		private readonly authService: AuthService,
+		private readonly inquiryService: InquiryService,
+		private readonly likeService: LikeService,
 	) {}
 
 	public async signup({ memberNick, memberPhone, memberPassword }: MemberInput): Promise<Member> {
@@ -69,15 +73,17 @@ export class MemberService {
 		return member;
 	}
 
-	public async getAllMembersByAdmin({ page, limit }: OrdinaryInquiry): Promise<Members> {
+	public async getAllMembersByAdmin({ page, limit, sort, direction, text }: MembersInquiry): Promise<Members> {
+		const match = searchMatch(text, 'memberNick', 'memberPhone');
 		const [list, total] = await Promise.all([
 			this.memberModel
-				.find()
-				.sort({ createdAt: Direction.DESC, _id: Direction.DESC })
+				.find(match)
+				.collation({ locale: 'en' }) // a before B
+				.sort({ [sort ?? 'createdAt']: direction ?? Direction.DESC, _id: Direction.DESC })
 				.skip((page - 1) * limit)
 				.limit(limit)
 				.exec(),
-			this.memberModel.countDocuments().exec(),
+			this.memberModel.countDocuments(match).exec(),
 		]);
 		return { list, metaCounter: [{ total }] };
 	}
@@ -99,5 +105,18 @@ export class MemberService {
 		}
 		if (!result) throw new NotFoundException(Message.NO_DATA_FOUND);
 		return result;
+	}
+
+	public async deleteMemberByAdmin(memberId: ObjectId): Promise<Member> {
+		const member = await this.memberModel.findById(memberId).exec();
+		if (!member) throw new NotFoundException(Message.NO_DATA_FOUND);
+		// Also keeps the admin from deleting the own account
+		if (member.memberType === MemberType.ADMIN) throw new ForbiddenException(Message.NOT_ALLOWED_REQUEST);
+
+		// The member goes last, so a delete that failed halfway can be repeated
+		await this.likeService.deleteByMember(memberId);
+		await this.inquiryService.deleteByMember(memberId);
+		await this.memberModel.deleteOne({ _id: memberId }).exec();
+		return member;
 	}
 }
