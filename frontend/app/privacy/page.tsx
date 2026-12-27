@@ -7,8 +7,8 @@ export const metadata: Metadata = {
   description: "What Iros stores about you, why, for how long and how to delete it",
 };
 
-// An example, the owner of the site decides the real time
-const STORED_FOR = "1 year";
+// The same time as in Inquiry.model.ts of the API
+const STORED_FOR = "3 months";
 
 const SECTIONS: [title: string, text: string][] = [
   [

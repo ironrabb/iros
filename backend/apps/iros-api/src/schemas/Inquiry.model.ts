@@ -41,4 +41,8 @@ const InquirySchema = new Schema(
 	{ timestamps: true, collection: 'inquiries' },
 );
 
+// MongoDB deletes an inquiry 90 days after it was sent, the page /privacy promises it.
+// Another time needs a drop of this index first, MongoDB does not change an existing one.
+InquirySchema.index({ createdAt: 1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 });
+
 export default InquirySchema;
