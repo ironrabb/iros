@@ -13,7 +13,7 @@ const STORED_FOR = "3 months";
 const SECTIONS: [title: string, text: string][] = [
   [
     "What we store",
-    "With an inquiry: your name, phone number, comment, the apartment and the time. With an account: your nickname, phone number, favorite apartments and a protected form of your password that nobody can read.",
+    "With an inquiry: your name, phone number, comment, the apartment and the time. With an account: your nickname, phone number, favorite apartments and a protected form of your password that nobody can read. If you buy an apartment: your name and phone number.",
   ],
   ["Why", "To contact you about the apartments you ask about, and to show you your favorites and inquiries."],
   ["Who sees it", "Your contacts and inquiries are seen by you and by the administrator of the site."],

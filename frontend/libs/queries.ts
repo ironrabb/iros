@@ -95,6 +95,33 @@ export const UPDATE_APARTMENT: TypedDocumentNode<
   }
 `;
 
+/** Person who bought an apartment, _id is the id of the apartment. Only for the administrator. */
+export interface Buyer {
+  _id: string;
+  buyerName: string;
+  buyerPhone: string | null;
+}
+
+export const GET_BUYERS: TypedDocumentNode<{ getBuyersByAdmin: Buyer[] }> = gql`
+  query GetBuyers {
+    getBuyersByAdmin {
+      _id
+      buyerName
+      buyerPhone
+    }
+  }
+`;
+
+export const UPDATE_BUYER: TypedDocumentNode<{ updateBuyerByAdmin: Buyer }, { input: Buyer }> = gql`
+  mutation UpdateBuyer($input: BuyerUpdate!) {
+    updateBuyerByAdmin(input: $input) {
+      _id
+      buyerName
+      buyerPhone
+    }
+  }
+`;
+
 export interface InquiryInput {
   apartmentId: string;
   inquiryName: string;

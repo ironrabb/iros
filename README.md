@@ -11,7 +11,7 @@ There are no payments on the site.
 - First-person walk inside an apartment: mouse and W A S D on a computer, joystick on a phone
 - Contact form for guests and members
 - Accounts with favorite apartments and the member's own inquiries
-- Admin pages for inquiries, apartment statuses and members
+- Admin pages for inquiries, apartment statuses, buyers and members
 
 ## Pages
 
@@ -22,7 +22,7 @@ There are no payments on the site.
 | `/profile`       | Nickname, phone and password of the member                           |
 | `/help`          | Questions and answers                                                |
 | `/privacy`       | What the site stores about people                                    |
-| `/admin`         | Inquiries and apartment statuses, only for the administrator         |
+| `/admin`         | Apartment statuses, buyers and inquiries, only for the administrator |
 | `/admin/members` | Search, edit, block and delete members, only for the administrator   |
 
 ## Built with

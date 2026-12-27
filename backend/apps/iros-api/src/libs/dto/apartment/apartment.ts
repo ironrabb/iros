@@ -35,6 +35,19 @@ export class Apartment {
 	layoutData?: Layout;
 }
 
+/** Person who bought the apartment, _id is the id of the apartment **/
+@ObjectType()
+export class ApartmentBuyer {
+	@Field(() => String)
+	_id: ObjectId;
+
+	@Field(() => String)
+	buyerName: string;
+
+	@Field(() => String, { nullable: true })
+	buyerPhone?: string;
+}
+
 @ObjectType()
 export class TotalCounter {
 	@Field(() => Int, { nullable: true })

@@ -1,16 +1,17 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
-import { Apartment, Apartments } from '../../libs/dto/apartment/apartment';
+import { Apartment, ApartmentBuyer, Apartments } from '../../libs/dto/apartment/apartment';
 import { ApartmentsInquiry } from '../../libs/dto/apartment/apartment.input';
-import { ApartmentUpdate } from '../../libs/dto/apartment/apartment.update';
+import { ApartmentUpdate, BuyerUpdate } from '../../libs/dto/apartment/apartment.update';
+import { ApartmentStatus } from '../../libs/enums/apartment.enum';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { T } from '../../libs/types/common';
 import { lookupLayout } from '../../libs/config';
 
 @Injectable()
 export class ApartmentService {
-	constructor(@InjectModel('Apartment') private readonly apartmentModel: Model<Apartment>) {}
+	constructor(@InjectModel('Apartment') private readonly apartmentModel: Model<Apartment & ApartmentBuyer>) {}
 
 	public async getApartment(apartmentId: ObjectId): Promise<Apartment> {
 		const result = await this.apartmentModel
@@ -50,13 +51,31 @@ export class ApartmentService {
 	}
 
 	public async updateApartmentByAdmin({ _id, ...update }: ApartmentUpdate): Promise<Apartment> {
+		// An apartment that is not sold any more has no buyer
+		const isUnsold = update.apartmentStatus && update.apartmentStatus !== ApartmentStatus.SOLD;
+		const change = isUnsold ? { ...update, $unset: { buyerName: 1, buyerPhone: 1 } } : update;
 		try {
 			// runValidators: an explicit null must not erase the price or the status
-			await this.apartmentModel.updateOne({ _id }, update, { runValidators: true }).exec();
+			await this.apartmentModel.updateOne({ _id }, change, { runValidators: true }).exec();
 		} catch (err: any) {
 			console.log('Error, Service.model:', err.message);
 			throw new BadRequestException(Message.UPDATE_FAILED);
 		}
 		return await this.getApartment(_id); // throws if there is no such apartment
+	}
+
+	public async getBuyersByAdmin(): Promise<ApartmentBuyer[]> {
+		return await this.apartmentModel
+			.find({ buyerName: { $exists: true } })
+			.select('buyerName buyerPhone')
+			.exec();
+	}
+
+	public async updateBuyerByAdmin({ _id, buyerName, buyerPhone }: BuyerUpdate): Promise<ApartmentBuyer> {
+		const result = await this.apartmentModel
+			.findOneAndUpdate({ _id, apartmentStatus: ApartmentStatus.SOLD }, { buyerName, buyerPhone }, { new: true })
+			.exec();
+		if (!result) throw new NotFoundException(Message.NO_DATA_FOUND);
+		return result;
 	}
 }

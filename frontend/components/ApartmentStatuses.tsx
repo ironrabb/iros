@@ -3,21 +3,39 @@
 import { useMutation, useQuery } from "@apollo/client/react";
 import { useState } from "react";
 import { STATUS_COLORS, STATUS_LABELS } from "@/libs/apartments";
-import { type Apartment, type ApartmentStatus, GET_APARTMENTS, UPDATE_APARTMENT } from "@/libs/queries";
+import {
+  type Apartment,
+  type ApartmentStatus,
+  type Buyer,
+  GET_APARTMENTS,
+  GET_BUYERS,
+  UPDATE_APARTMENT,
+} from "@/libs/queries";
+import BuyerForm from "./BuyerForm";
 import FloorSelect from "./FloorSelect";
 
 const STATUSES = Object.keys(STATUS_LABELS) as ApartmentStatus[];
 
-function StatusSelect({ apartment: { _id, apartmentNumber, apartmentStatus } }: { apartment: Apartment }) {
-  const [update, { loading, error }] = useMutation(UPDATE_APARTMENT);
+interface StatusSelectProps {
+  apartment: Apartment;
+  /** Missing while they are loading */
+  buyers?: Buyer[];
+}
 
-  const save = (next: ApartmentStatus) =>
+function StatusSelect({ apartment: { _id, apartmentNumber, apartmentStatus }, buyers }: StatusSelectProps) {
+  const [update, { loading, error }] = useMutation(UPDATE_APARTMENT, { refetchQueries: [GET_BUYERS] });
+  const buyer = buyers?.find((one) => one._id === _id);
+
+  const save = (next: ApartmentStatus) => {
+    // The API deletes the buyer of an apartment that is not sold any more
+    if (buyer && !window.confirm(`${apartmentNumber} is sold to ${buyer.buyerName}. Delete the buyer?`)) return;
     update({
       variables: { input: { _id, apartmentStatus: next } },
       // Shows the choice at once, Apollo returns the old status after an error
       optimisticResponse: { updateApartmentByAdmin: { __typename: "Apartment", _id, apartmentStatus: next } },
       // The error is shown under the list
     }).catch(() => {});
+  };
 
   return (
     <li>
@@ -37,6 +55,7 @@ function StatusSelect({ apartment: { _id, apartmentNumber, apartmentStatus } }: 
         </select>
       </label>
       {error && <p role="alert">Not saved. Please try again.</p>}
+      {apartmentStatus === "SOLD" && buyers && <BuyerForm apartmentId={_id} buyer={buyer} />}
     </li>
   );
 }
@@ -45,6 +64,7 @@ function StatusSelect({ apartment: { _id, apartmentNumber, apartmentStatus } }: 
 export default function ApartmentStatuses() {
   const [floor, setFloor] = useState(1);
   const { data, error } = useQuery(GET_APARTMENTS, { fetchPolicy: "cache-and-network" });
+  const buyers = useQuery(GET_BUYERS, { fetchPolicy: "network-only" });
   const apartments = data?.getApartments.list.filter((apartment) => apartment.apartmentFloor === floor);
 
   return (
@@ -52,9 +72,10 @@ export default function ApartmentStatuses() {
       <h2>Apartments</h2>
       <FloorSelect floor={floor} onChange={(next) => next && setFloor(next)} />
       {!apartments && <p className="hint">{error ? "Apartments could not be loaded." : "Loading..."}</p>}
+      {buyers.error && <p role="alert">Buyers could not be loaded.</p>}
       <ul>
         {apartments?.map((apartment) => (
-          <StatusSelect key={apartment._id} apartment={apartment} />
+          <StatusSelect key={apartment._id} apartment={apartment} buyers={buyers.data?.getBuyersByAdmin} />
         ))}
       </ul>
     </section>

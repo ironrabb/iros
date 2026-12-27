@@ -26,6 +26,17 @@ const ApartmentSchema = new Schema(
 			required: true,
 		},
 
+		// Only for the admin: not in the public type Apartment, see ApartmentBuyer
+		buyerName: {
+			type: String,
+			trim: true,
+		},
+
+		buyerPhone: {
+			type: String,
+			trim: true,
+		},
+
 		layoutId: {
 			type: Schema.Types.ObjectId,
 			required: true,
