@@ -1,0 +1,119 @@
+"use client";
+
+import { useMutation, useQuery } from "@apollo/client/react";
+import type { FormEvent } from "react";
+import { getMember, setMember } from "@/libs/auth";
+import { errorCode } from "@/libs/errors";
+import { GET_PROFILE, type Profile, UPDATE_PASSWORD, UPDATE_PROFILE } from "@/libs/queries";
+import PhoneField from "./PhoneField";
+
+const FAILED = "Not saved. Please try again later.";
+
+// The limits in both forms are the same as in MemberInput and PasswordUpdate of the API
+function ContactsForm({ profile }: { profile: Profile }) {
+  const [update, { data, loading, error }] = useMutation(UPDATE_PROFILE);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const input = { memberNick: String(form.get("nick")), memberPhone: String(form.get("phone")) };
+    try {
+      await update({ variables: { input } });
+      const member = getMember();
+      if (member) setMember({ ...member, memberNick: input.memberNick });
+    } catch {
+      // The error is shown in the form
+    }
+  };
+
+  return (
+    <form className="form" onSubmit={submit}>
+      <label>
+        Nickname, you sign in with it
+        <input
+          name="nick"
+          autoComplete="username"
+          autoCapitalize="none"
+          defaultValue={profile.memberNick}
+          required
+          minLength={3}
+          maxLength={20}
+          pattern="[A-Za-z0-9_]+"
+          title="Latin letters, digits and _"
+        />
+      </label>
+      <PhoneField defaultValue={profile.memberPhone ?? undefined} />
+      {error && <p role="alert">{errorCode(error) === "BAD_REQUEST" ? "This nickname is already taken." : FAILED}</p>}
+      {data && !loading && (
+        <p className="sent" role="status">
+          Saved.
+        </p>
+      )}
+      <button className="primary" disabled={loading}>
+        {loading ? "Saving..." : "Save"}
+      </button>
+    </form>
+  );
+}
+
+const PASSWORD_ERRORS: Record<string, string> = {
+  FORBIDDEN: "The current password is wrong.",
+  TOO_MANY_REQUESTS: "Too many attempts. Please try again in 10 minutes.",
+};
+
+function PasswordForm() {
+  const [update, { data, loading, error }] = useMutation(UPDATE_PASSWORD);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const element = event.currentTarget;
+    const form = new FormData(element);
+    const input = { currentPassword: String(form.get("current")), newPassword: String(form.get("new")) };
+    try {
+      await update({ variables: { input } });
+      element.reset();
+    } catch {
+      // The error is shown in the form
+    }
+  };
+
+  return (
+    <form className="form" onSubmit={submit}>
+      <label>
+        Current password
+        <input name="current" type="password" autoComplete="current-password" required maxLength={72} />
+      </label>
+      <label>
+        New password (at least 8 characters)
+        <input name="new" type="password" autoComplete="new-password" required minLength={8} maxLength={72} />
+      </label>
+      {error && <p role="alert">{PASSWORD_ERRORS[errorCode(error) ?? ""] ?? FAILED}</p>}
+      {data && !loading && (
+        <p className="sent" role="status">
+          The password is changed.
+        </p>
+      )}
+      <button className="primary" disabled={loading}>
+        {loading ? "Saving..." : "Change password"}
+      </button>
+    </form>
+  );
+}
+
+/** The member changes the nickname, the phone number and the password */
+export default function ProfileForms() {
+  // Always from the API: the cache can belong to another member
+  const { data, error } = useQuery(GET_PROFILE, { fetchPolicy: "network-only" });
+
+  if (!data) return <p className="hint">{error ? "The profile could not be loaded." : "Loading..."}</p>;
+
+  return (
+    <>
+      <ContactsForm profile={data.getMyProfile} />
+      <section>
+        <h2>Password</h2>
+        <PasswordForm />
+      </section>
+    </>
+  );
+}

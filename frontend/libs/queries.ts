@@ -162,11 +162,23 @@ export const GET_MY_INQUIRIES: TypedDocumentNode<{
   }
 `;
 
-/** Contacts of the member from the latest inquiry */
-export const GET_LAST_INQUIRY: TypedDocumentNode<{
+/** Members from before the phone was asked at sign up have none */
+export interface Profile {
+  _id: string;
+  memberNick: string;
+  memberPhone: string | null;
+}
+
+/** For the contact form: the phone of the member and the name from the latest inquiry */
+export const GET_CONTACTS: TypedDocumentNode<{
+  getMyProfile: Pick<Profile, "_id" | "memberPhone">;
   getMyInquiries: { list: Pick<Inquiry, "_id" | "inquiryName" | "inquiryPhone">[] };
 }> = gql`
-  query GetLastInquiry {
+  query GetContacts {
+    getMyProfile {
+      _id
+      memberPhone
+    }
     getMyInquiries(input: { page: 1, limit: 1 }) {
       list {
         _id
@@ -200,7 +212,6 @@ export const LOGIN: TypedDocumentNode<{ login: SignedMember }, { input: MemberIn
     login(input: $input) {
       _id
       memberNick
-      memberPhone
       memberType
       accessToken
     }
@@ -213,12 +224,43 @@ export const SIGNUP: TypedDocumentNode<{ signup: SignedMember }, { input: Member
       signup(input: $input) {
         _id
         memberNick
-        memberPhone
         memberType
         accessToken
       }
     }
   `;
+
+export const GET_PROFILE: TypedDocumentNode<{ getMyProfile: Profile }> = gql`
+  query GetProfile {
+    getMyProfile {
+      _id
+      memberNick
+      memberPhone
+    }
+  }
+`;
+
+export const UPDATE_PROFILE: TypedDocumentNode<
+  { updateMyProfile: Profile },
+  { input: { memberNick: string; memberPhone: string } }
+> = gql`
+  mutation UpdateProfile($input: ProfileUpdate!) {
+    updateMyProfile(input: $input) {
+      _id
+      memberNick
+      memberPhone
+    }
+  }
+`;
+
+export const UPDATE_PASSWORD: TypedDocumentNode<
+  { updateMyPassword: boolean },
+  { input: { currentPassword: string; newPassword: string } }
+> = gql`
+  mutation UpdatePassword($input: PasswordUpdate!) {
+    updateMyPassword(input: $input)
+  }
+`;
 
 export const GET_FAVORITES: TypedDocumentNode<{
   getFavorites: { list: { __typename: "Apartment"; _id: string }[] };

@@ -32,7 +32,7 @@ const QUESTIONS: [question: string, answer: string][] = [
   ["Can I pay on this site?", "No. The site shows the apartments and passes on your request."],
   [
     "I forgot my password. What can I do?",
-    "A password cannot be restored yet. You can create a new account with another nickname.",
+    "A password cannot be restored yet. You can create a new account with another nickname. If you remember the password, sign in and change it on the page Profile.",
   ],
 ];
 

@@ -2,7 +2,7 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { type FormEvent, useState } from "react";
 import { useMember } from "@/libs/auth";
 import { errorCode } from "@/libs/errors";
-import { CREATE_INQUIRY, GET_LAST_INQUIRY } from "@/libs/queries";
+import { CREATE_INQUIRY, GET_CONTACTS } from "@/libs/queries";
 import ConsentField from "./ConsentField";
 import PhoneField from "./PhoneField";
 
@@ -24,9 +24,10 @@ export default function ContactForm({ apartmentId, apartmentNumber }: ContactFor
   const [isOpen, setIsOpen] = useState(false);
   const [createInquiry, { data, loading, error }] = useMutation(CREATE_INQUIRY);
   // A member does not type the same name and phone again
-  const last = useQuery(GET_LAST_INQUIRY, { skip: !member, fetchPolicy: "network-only" });
-  const { inquiryName: name = member?.memberNick, inquiryPhone: phone = member?.memberPhone } =
-    last.data?.getMyInquiries.list[0] ?? {};
+  const contacts = useQuery(GET_CONTACTS, { skip: !member, fetchPolicy: "network-only" });
+  const last = contacts.data?.getMyInquiries.list[0];
+  const name = last?.inquiryName ?? member?.memberNick;
+  const phone = contacts.data?.getMyProfile.memberPhone ?? last?.inquiryPhone;
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -60,7 +61,7 @@ export default function ContactForm({ apartmentId, apartmentNumber }: ContactFor
     );
   }
 
-  if (last.loading) return <p className="hint">Loading...</p>;
+  if (contacts.loading) return <p className="hint">Loading...</p>;
 
   // The limits are the same as in InquiryInput of the API
   return (
@@ -77,7 +78,7 @@ export default function ContactForm({ apartmentId, apartmentNumber }: ContactFor
           maxLength={50}
         />
       </label>
-      <PhoneField defaultValue={phone ?? undefined} autoFocus={Boolean(name && !phone)} />
+      <PhoneField defaultValue={phone} autoFocus={Boolean(name && !phone)} />
       <label>
         Comment (optional)
         <textarea

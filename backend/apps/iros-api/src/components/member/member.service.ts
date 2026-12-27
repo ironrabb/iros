@@ -10,7 +10,7 @@ import { Model, ObjectId } from 'mongoose';
 import { OrdinaryInquiry } from '../../libs/dto/common.input';
 import { Member, Members } from '../../libs/dto/member/member';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input';
-import { MemberUpdate } from '../../libs/dto/member/member.update';
+import { MemberUpdate, PasswordUpdate, ProfileUpdate } from '../../libs/dto/member/member.update';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { MemberStatus, MemberType } from '../../libs/enums/member.enum';
 import { AuthService } from '../auth/auth.service';
@@ -54,6 +54,21 @@ export class MemberService {
 		return member;
 	}
 
+	public async updateMyPassword(
+		memberId: ObjectId,
+		{ currentPassword, newPassword }: PasswordUpdate,
+	): Promise<boolean> {
+		const { memberPassword } = await this.memberModel.findById(memberId).select('+memberPassword').exec();
+		// Not UNAUTHENTICATED: the member is signed in, only the typed password is wrong
+		if (!(await this.authService.comparePasswords(currentPassword, memberPassword)))
+			throw new ForbiddenException(Message.WRONG_PASSWORD);
+
+		// shortcut: other devices stay signed in until their token expires, keep a password date in the token to stop them
+		const hashedPassword = await this.authService.hashPassword(newPassword);
+		await this.memberModel.updateOne({ _id: memberId }, { memberPassword: hashedPassword }).exec();
+		return true;
+	}
+
 	public async getAllMembersByAdmin({ page, limit }: OrdinaryInquiry): Promise<Members> {
 		const [list, total] = await Promise.all([
 			this.memberModel
@@ -70,7 +85,10 @@ export class MemberService {
 	public async updateMemberByAdmin(adminId: ObjectId, { _id, ...update }: MemberUpdate): Promise<Member> {
 		// Admins cannot change themselves, so at least one active admin always remains
 		if (String(_id) === String(adminId)) throw new ForbiddenException(Message.NOT_ALLOWED_REQUEST);
+		return await this.updateMember(_id, update);
+	}
 
+	public async updateMember(_id: ObjectId, update: ProfileUpdate | Omit<MemberUpdate, '_id'>): Promise<Member> {
 		let result: Member;
 		try {
 			// runValidators: an explicit null must not erase the role or the status

@@ -1,7 +1,24 @@
-import { Field, InputType } from '@nestjs/graphql';
-import { IsNotEmpty, IsOptional, Length, Matches } from 'class-validator';
+import { Field, InputType, PickType } from '@nestjs/graphql';
+import { IsNotEmpty, IsOptional, Length, Matches, MaxLength } from 'class-validator';
 import { ObjectId } from 'mongoose';
+import { MemberInput } from './member.input';
 import { MemberStatus, MemberType } from '../../enums/member.enum';
+
+@InputType()
+export class ProfileUpdate extends PickType(MemberInput, ['memberNick', 'memberPhone'] as const) {}
+
+@InputType()
+export class PasswordUpdate {
+	@IsNotEmpty()
+	@MaxLength(72)
+	@Field(() => String)
+	currentPassword: string;
+
+	@IsNotEmpty()
+	@Length(8, 72) // bcrypt ignores everything after 72 bytes
+	@Field(() => String)
+	newPassword: string;
+}
 
 @InputType()
 export class MemberUpdate {

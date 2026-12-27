@@ -23,7 +23,7 @@ const SECTIONS: [title: string, text: string][] = [
   ],
   [
     "In your browser",
-    "After you sign in, your browser keeps your nickname, phone number and a sign in key. They are removed when you sign out.",
+    "After you sign in, your browser keeps your nickname and a sign in key. They are removed when you sign out.",
   ],
   [
     "If you do not agree",

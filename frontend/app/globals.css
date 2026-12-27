@@ -206,7 +206,7 @@ select {
   font-size: 1rem;
 }
 
-.form p {
+.form p:not(.sent) {
   color: #ff8b9c;
 }
 
@@ -570,6 +570,10 @@ header .account {
 .statuses [role="alert"] {
   color: #ff8b9c;
   font-size: 1rem;
+}
+
+.page .form {
+  max-width: 23rem;
 }
 
 .page details {

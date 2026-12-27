@@ -36,6 +36,7 @@ export default function SiteMenu({ onSignIn, onFavorites }: SiteMenuProps) {
             Favorites <span className="heart">♥</span> {favorites?.length ?? ""}
           </button>
         )}
+        {member && <Link href="/profile">Profile</Link>}
         <Link href="/help">Help</Link>
         {member?.memberType === "ADMIN" && <Link href="/admin">Admin</Link>}
         {member ? (

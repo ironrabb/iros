@@ -7,10 +7,11 @@ import { shapeIntoMongoObjectId } from '../../libs/config';
 import { OrdinaryInquiry } from '../../libs/dto/common.input';
 import { Member, Members } from '../../libs/dto/member/member';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input';
-import { MemberUpdate } from '../../libs/dto/member/member.update';
+import { MemberUpdate, PasswordUpdate, ProfileUpdate } from '../../libs/dto/member/member.update';
 import { MemberType } from '../../libs/enums/member.enum';
 import { AuthMember } from '../auth/decorators/authMember.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { AuthGuard } from '../auth/guards/auth.guard';
 import { GqlThrottlerGuard } from '../auth/guards/gql-throttler.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 
@@ -31,6 +32,34 @@ export class MemberResolver {
 	public async login(@Args('input') input: LoginInput): Promise<Member> {
 		console.log('Mutation: login');
 		return await this.memberService.login(input);
+	}
+
+	@UseGuards(AuthGuard)
+	@Query(() => Member)
+	public async getMyProfile(@AuthMember() member: Member): Promise<Member> {
+		console.log('Query: getMyProfile');
+		return member;
+	}
+
+	@UseGuards(AuthGuard)
+	@Mutation(() => Member)
+	public async updateMyProfile(
+		@Args('input') input: ProfileUpdate,
+		@AuthMember('_id') memberId: ObjectId,
+	): Promise<Member> {
+		console.log('Mutation: updateMyProfile');
+		return await this.memberService.updateMember(memberId, input);
+	}
+
+	@Throttle({ default: { ttl: minutes(10), limit: 5 } })
+	@UseGuards(GqlThrottlerGuard, AuthGuard)
+	@Mutation(() => Boolean)
+	public async updateMyPassword(
+		@Args('input') input: PasswordUpdate,
+		@AuthMember('_id') memberId: ObjectId,
+	): Promise<boolean> {
+		console.log('Mutation: updateMyPassword');
+		return await this.memberService.updateMyPassword(memberId, input);
 	}
 
 	/** ADMIN **/
