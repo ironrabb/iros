@@ -3,10 +3,12 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { setMember, type SignedMember } from "@/libs/auth";
 import { errorCode } from "@/libs/errors";
 import { LOGIN, SIGNUP } from "@/libs/queries";
+import type { Text } from "@/libs/language";
+import { useLanguage } from "@/libs/useLanguage";
 import ConsentField from "./ConsentField";
 import PhoneField from "./PhoneField";
 
-const ERRORS: Record<string, string> = {
+const ERRORS: Record<string, Text> = {
   UNAUTHENTICATED: "Wrong nickname or password.",
   FORBIDDEN: "This account is blocked.",
   // The form checks everything else before sending
@@ -17,6 +19,7 @@ const ERRORS: Record<string, string> = {
 /** Sign in and sign up in one window */
 export default function AuthDialog({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const { t } = useLanguage();
   const [isNew, setIsNew] = useState(false);
   const [login, loginState] = useMutation(LOGIN);
   const [signup, signupState] = useMutation(SIGNUP);
@@ -51,14 +54,14 @@ export default function AuthDialog({ onClose }: { onClose: () => void }) {
   // The limits are the same as in MemberInput of the API
   return (
     <dialog ref={ref} className="dialog" aria-labelledby="auth-title" onClose={onClose}>
-      <button type="button" className="close" aria-label="Close" onClick={onClose}>
+      <button type="button" className="close" aria-label={t("Close")} onClick={onClose}>
         ×
       </button>
-      <h2 id="auth-title">{isNew ? "Create account" : "Sign in"}</h2>
-      <p className="hint">Your account keeps your favorite apartments.</p>
+      <h2 id="auth-title">{t(isNew ? "Create account" : "Sign in")}</h2>
+      <p className="hint">{t("Your account keeps your favorite apartments.")}</p>
       <form className="form" onSubmit={submit}>
         <label>
-          Nickname
+          {t("Nickname")}
           <input
             name="nick"
             autoComplete="username"
@@ -66,11 +69,11 @@ export default function AuthDialog({ onClose }: { onClose: () => void }) {
             autoFocus
             required
             maxLength={20}
-            {...(isNew && { minLength: 3, pattern: "[A-Za-z0-9_]+", title: "Latin letters, digits and _" })}
+            {...(isNew && { minLength: 3, pattern: "[A-Za-z0-9_]+", title: t("Latin letters, digits and _") })}
           />
         </label>
         <label>
-          Password{isNew && " (at least 8 characters)"}
+          {t(isNew ? "Password (at least 8 characters)" : "Password")}
           <input
             name="password"
             type="password"
@@ -87,14 +90,14 @@ export default function AuthDialog({ onClose }: { onClose: () => void }) {
           </>
         )}
         {error && (
-          <p role="alert">{ERRORS[errorCode(error) ?? ""] ?? "Something went wrong. Please try again later."}</p>
+          <p role="alert">{t(ERRORS[errorCode(error) ?? ""] ?? "Something went wrong. Please try again later.")}</p>
         )}
         <button className="primary" disabled={loading}>
-          {loading ? "Please wait..." : isNew ? "Create account" : "Sign in"}
+          {t(loading ? "Please wait..." : isNew ? "Create account" : "Sign in")}
         </button>
       </form>
       <button type="button" className="link" onClick={() => setIsNew(!isNew)}>
-        {isNew ? "I already have an account" : "Create a new account"}
+        {t(isNew ? "I already have an account" : "Create a new account")}
       </button>
     </dialog>
   );

@@ -12,6 +12,7 @@ import {
   GET_BUYERS,
   UPDATE_APARTMENT,
 } from "@/libs/queries";
+import { useLanguage } from "@/libs/useLanguage";
 import BuyerForm from "./BuyerForm";
 import FloorSelect from "./FloorSelect";
 import Icon from "./Icon";
@@ -28,12 +29,19 @@ function StatusSelect({
   apartment: { _id, apartmentNumber, apartmentFloor, apartmentStatus },
   buyers,
 }: StatusSelectProps) {
+  const { t } = useLanguage();
   const [update, { loading, error }] = useMutation(UPDATE_APARTMENT, { refetchQueries: [GET_BUYERS] });
   const buyer = buyers?.find((one) => one._id === _id);
 
   const save = (next: ApartmentStatus) => {
     // The API deletes the buyer of an apartment that is not sold any more
-    if (buyer && !window.confirm(`${apartmentNumber} is sold to ${buyer.buyerName}. Delete the buyer?`)) return;
+    if (
+      buyer &&
+      !window.confirm(
+        t("{number} is sold to {name}. Delete the buyer?", { number: apartmentNumber, name: buyer.buyerName }),
+      )
+    )
+      return;
     update({
       variables: { input: { _id, apartmentStatus: next } },
       // Shows the choice at once, Apollo returns the old status after an error
@@ -55,15 +63,18 @@ function StatusSelect({
         >
           {STATUSES.map((status) => (
             <option key={status} value={status}>
-              {STATUS_LABELS[status]}
+              {t(STATUS_LABELS[status])}
             </option>
           ))}
         </select>
       </label>
-      <Link href={`/?floor=${apartmentFloor}&apartment=${_id}`} aria-label={`Open apartment ${apartmentNumber}`}>
-        Open →
+      <Link
+        href={`/?floor=${apartmentFloor}&apartment=${_id}`}
+        aria-label={t("Open apartment {number}", { number: apartmentNumber })}
+      >
+        {t("Open")} →
       </Link>
-      {error && <p role="alert">Not saved. Please try again.</p>}
+      {error && <p role="alert">{t("Not saved. Please try again.")}</p>}
       {apartmentStatus === "SOLD" && buyers && <BuyerForm apartmentId={_id} buyer={buyer} />}
     </li>
   );
@@ -71,6 +82,7 @@ function StatusSelect({
 
 /** The administrator chooses a floor and changes the status of its apartments */
 export default function ApartmentStatuses() {
+  const { t } = useLanguage();
   const [floor, setFloor] = useState(1);
   const { data, error } = useQuery(GET_APARTMENTS, { fetchPolicy: "cache-and-network" });
   const buyers = useQuery(GET_BUYERS, { fetchPolicy: "network-only" });
@@ -79,11 +91,11 @@ export default function ApartmentStatuses() {
   return (
     <section className="statuses">
       <h2>
-        <Icon name="building" /> Apartments
+        <Icon name="building" /> {t("Apartments")}
       </h2>
       <FloorSelect floor={floor} onChange={(next) => next && setFloor(next)} />
-      {!apartments && <p className="hint">{error ? "Apartments could not be loaded." : "Loading..."}</p>}
-      {buyers.error && <p role="alert">Buyers could not be loaded.</p>}
+      {!apartments && <p className="hint">{error ? t("Apartments could not be loaded.") : t("Loading...")}</p>}
+      {buyers.error && <p role="alert">{t("Buyers could not be loaded.")}</p>}
       <ul>
         {apartments?.map((apartment) => (
           <StatusSelect key={apartment._id} apartment={apartment} buyers={buyers.data?.getBuyersByAdmin} />

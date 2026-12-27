@@ -337,6 +337,11 @@ header .account {
   text-decoration: none;
 }
 
+/* Korean lines break between words, not inside them */
+:lang(ko) {
+  word-break: keep-all;
+}
+
 .menu a:hover,
 .menu button:hover {
   background: var(--tint);

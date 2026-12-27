@@ -3,13 +3,18 @@ import Link from "next/link";
 import Icon from "@/components/Icon";
 import PageNav from "@/components/PageNav";
 import { EMAIL, PHONE } from "@/libs/contacts";
+import { getTranslate } from "@/libs/serverLanguage";
+import type { Text } from "@/libs/language";
 
-export const metadata: Metadata = {
-  title: "Help - Iros",
-  description: "How to choose an apartment, walk inside and leave an inquiry",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslate();
+  return {
+    title: `${t("Help")} - Iros`,
+    description: t("How to choose an apartment, walk inside and leave an inquiry"),
+  };
+}
 
-const QUESTIONS: [question: string, answer: string][] = [
+const QUESTIONS: [question: Text, answer: Text][] = [
   [
     "How do I choose an apartment?",
     "Click a floor of the building or use the list “Choose a floor”. Then click an apartment to see its area, rooms and price. On a phone, the first tap highlights a floor and the second one opens it.",
@@ -37,32 +42,34 @@ const QUESTIONS: [question: string, answer: string][] = [
   ],
 ];
 
-export default function Help() {
+export default async function Help() {
+  const t = await getTranslate();
+
   return (
     <main className="page">
       <PageNav />
-      <h1>Help</h1>
+      <h1>{t("Help")}</h1>
       <div className="columns">
         <div>
           {QUESTIONS.map(([question, answer]) => (
             <details key={question}>
-              <summary>{question}</summary>
-              <p>{answer}</p>
+              <summary>{t(question)}</summary>
+              <p>{t(answer)}</p>
             </details>
           ))}
         </div>
         <section>
           <h2>
-            <Icon name="mail" /> Contact us
+            <Icon name="mail" /> {t("Contact us")}
           </h2>
           <p>
-            Phone: <a href={`tel:${PHONE.replaceAll(" ", "")}`}>{PHONE}</a>
+            {t("Phone")}: <a href={`tel:${PHONE.replaceAll(" ", "")}`}>{PHONE}</a>
           </p>
           <p>
-            Email: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            {t("Email")}: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
           </p>
           <p>
-            <Link href="/privacy">What we store about you</Link>
+            <Link href="/privacy">{t("What we store about you")}</Link>
           </p>
         </section>
       </div>

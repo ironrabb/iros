@@ -1,5 +1,8 @@
+import { useLanguage } from "@/libs/useLanguage";
+
 /** Small chart of one number for every floor, from the first floor to the last */
 export default function Sparkline({ values }: { values: number[] }) {
+  const { t } = useLanguage();
   const lowest = Math.min(...values);
   const range = Math.max(...values) - lowest || 1;
   const points = values.map((value, index) => [
@@ -15,7 +18,7 @@ export default function Sparkline({ values }: { values: number[] }) {
 
   return (
     <svg className="sparkline" viewBox="0 0 100 30" preserveAspectRatio="none">
-      <title>Floors 1 to {values.length}</title>
+      <title>{t("Floors 1 to {count}", { count: values.length })}</title>
       <path d={`${path}V30H0Z`} />
       <path d={path} />
     </svg>

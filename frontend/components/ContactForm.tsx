@@ -3,10 +3,12 @@ import { type FormEvent, useState } from "react";
 import { useMember } from "@/libs/auth";
 import { errorCode } from "@/libs/errors";
 import { CREATE_INQUIRY, GET_CONTACTS } from "@/libs/queries";
+import type { Text } from "@/libs/language";
+import { useLanguage } from "@/libs/useLanguage";
 import ConsentField from "./ConsentField";
 import PhoneField from "./PhoneField";
 
-function errorText(error: unknown) {
+function errorText(error: unknown): Text {
   const code = errorCode(error);
   if (code === "TOO_MANY_REQUESTS") return "Too many requests. Please try again in 10 minutes.";
   if (code === "BAD_REQUEST") return "Please check your name and phone number.";
@@ -20,6 +22,7 @@ interface ContactFormProps {
 
 /** Button that opens a short form, the visitor leaves a phone number for one apartment */
 export default function ContactForm({ apartmentId, apartmentNumber }: ContactFormProps) {
+  const { t } = useLanguage();
   const member = useMember();
   const [isOpen, setIsOpen] = useState(false);
   const [createInquiry, { data, loading, error }] = useMutation(CREATE_INQUIRY);
@@ -49,25 +52,25 @@ export default function ContactForm({ apartmentId, apartmentNumber }: ContactFor
   if (data) {
     return (
       <p className="sent" role="status">
-        Thank you! Your request has been sent.
+        {t("Thank you! Your request has been sent.")}
       </p>
     );
   }
   if (!isOpen) {
     return (
       <button type="button" className="primary" onClick={() => setIsOpen(true)}>
-        Contact
+        {t("Contact")}
       </button>
     );
   }
 
-  if (contacts.loading) return <p className="hint">Loading...</p>;
+  if (contacts.loading) return <p className="hint">{t("Loading...")}</p>;
 
   // The limits are the same as in InquiryInput of the API
   return (
     <form className="form" onSubmit={submit}>
       <label>
-        Name
+        {t("Name")}
         <input
           name="name"
           autoComplete="name"
@@ -80,18 +83,18 @@ export default function ContactForm({ apartmentId, apartmentNumber }: ContactFor
       </label>
       <PhoneField defaultValue={phone} autoFocus={Boolean(name && !phone)} />
       <label>
-        Comment (optional)
+        {t("Comment (optional)")}
         <textarea
           name="message"
           rows={3}
           maxLength={500}
-          defaultValue={`Hello! I am interested in apartment ${apartmentNumber}. Please call me.`}
+          defaultValue={t("Hello! I am interested in apartment {number}. Please call me.", { number: apartmentNumber })}
         />
       </label>
       <ConsentField />
-      {error && <p role="alert">{errorText(error)}</p>}
+      {error && <p role="alert">{t(errorText(error))}</p>}
       <button className="primary" autoFocus={Boolean(phone)} disabled={loading}>
-        {loading ? "Sending..." : "Send"}
+        {t(loading ? "Sending..." : "Send")}
       </button>
     </form>
   );

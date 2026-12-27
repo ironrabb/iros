@@ -1,9 +1,11 @@
 import { useMutation } from "@apollo/client/react";
 import type { FormEvent } from "react";
 import { type Buyer, GET_BUYERS, UPDATE_BUYER } from "@/libs/queries";
+import { useLanguage } from "@/libs/useLanguage";
 
 /** The administrator writes down who bought the apartment, visitors never see it */
 export default function BuyerForm({ apartmentId, buyer }: { apartmentId: string; buyer?: Buyer }) {
+  const { t } = useLanguage();
   const [update, { data, loading, error }] = useMutation(UPDATE_BUYER, { refetchQueries: [GET_BUYERS] });
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -24,8 +26,8 @@ export default function BuyerForm({ apartmentId, buyer }: { apartmentId: string;
       <div className="filters">
         <input
           name="buyer"
-          aria-label="Sold to"
-          placeholder="Sold to: name"
+          aria-label={t("Sold to")}
+          placeholder={t("Sold to: name")}
           autoComplete="off"
           defaultValue={buyer?.buyerName}
           required
@@ -35,21 +37,21 @@ export default function BuyerForm({ apartmentId, buyer }: { apartmentId: string;
         <input
           name="phone"
           type="tel"
-          aria-label="Phone of the buyer"
-          placeholder="Phone (optional)"
+          aria-label={t("Phone of the buyer")}
+          placeholder={t("Phone (optional)")}
           autoComplete="off"
           defaultValue={buyer?.buyerPhone ?? undefined}
           pattern="\+?\d[\d \(\)\-]{6,19}"
-          title="Digits, spaces, brackets and dashes, for example +82 10 1234 5678"
+          title={t("Digits, spaces, brackets and dashes, for example +82 10 1234 5678")}
         />
         <button className="mark" disabled={loading}>
-          Save
+          {t("Save")}
         </button>
       </div>
-      {error && <p role="alert">Not saved. Please try again.</p>}
+      {error && <p role="alert">{t("Not saved. Please try again.")}</p>}
       {data && !loading && (
         <p className="sent" role="status">
-          Saved.
+          {t("Saved.")}
         </p>
       )}
     </form>

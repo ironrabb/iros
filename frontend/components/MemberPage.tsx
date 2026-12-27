@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from "react";
 import { useMember } from "@/libs/auth";
+import { useLanguage } from "@/libs/useLanguage";
 import AuthDialog from "./AuthDialog";
 import PageNav from "./PageNav";
 
@@ -14,6 +15,7 @@ interface MemberPageProps {
 
 /** Page for signed in members. The API checks the rights, the page only shows its answer. */
 export default function MemberPage({ title, hint, children }: MemberPageProps) {
+  const { t } = useLanguage();
   const member = useMember();
   const [isAuthOpen, setIsAuthOpen] = useState(false);
 
@@ -28,7 +30,7 @@ export default function MemberPage({ title, hint, children }: MemberPageProps) {
         <>
           <p className="hint">{hint}</p>
           <button type="button" className="primary" onClick={() => setIsAuthOpen(true)}>
-            Sign in
+            {t("Sign in")}
           </button>
         </>
       )}

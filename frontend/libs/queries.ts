@@ -1,4 +1,5 @@
 import { gql, type TypedDocumentNode } from "@apollo/client";
+import type { Text } from "./language";
 import type { SignedMember } from "./auth";
 
 export type ApartmentStatus = "AVAILABLE" | "RESERVED" | "SOLD";
@@ -139,7 +140,7 @@ export const CREATE_INQUIRY: TypedDocumentNode<{ createInquiry: { _id: string } 
 
 export type InquiryStatus = "NEW" | "PROCESSED";
 
-export const INQUIRY_LABELS: Record<InquiryStatus, string> = { NEW: "New", PROCESSED: "Contacted" };
+export const INQUIRY_LABELS: Record<InquiryStatus, Text> = { NEW: "New", PROCESSED: "Contacted" };
 
 export interface Inquiry {
   _id: string;

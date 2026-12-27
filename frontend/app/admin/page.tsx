@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
 import AdminPanel from "@/components/AdminPanel";
 import MemberPage from "@/components/MemberPage";
+import { getTranslate } from "@/libs/serverLanguage";
 
-export const metadata: Metadata = {
-  title: "Admin - Iros",
-  robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslate();
+  return {
+    title: `${t("Admin")} - Iros`,
+    robots: { index: false },
+  };
+}
 
-export default function Admin() {
+export default async function Admin() {
+  const t = await getTranslate();
+
   return (
-    <MemberPage title="Admin" hint="This page is for the administrator.">
+    <MemberPage title={t("Admin")} hint={t("This page is for the administrator.")}>
       <AdminPanel />
     </MemberPage>
   );

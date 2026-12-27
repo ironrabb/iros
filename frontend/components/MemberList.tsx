@@ -6,24 +6,28 @@ import { useMember } from "@/libs/auth";
 import { formatDate } from "@/libs/dates";
 import { errorCode } from "@/libs/errors";
 import { DELETE_MEMBER, GET_MEMBERS, type Member, type MembersInquiry, UPDATE_MEMBER } from "@/libs/queries";
+import type { Text } from "@/libs/language";
+import { useLanguage } from "@/libs/useLanguage";
 import AdminTabs from "./AdminTabs";
 import Icon from "./Icon";
 import MemberEditDialog from "./MemberEditDialog";
 import SearchField from "./SearchField";
 
 const LIMIT = 20;
-const SORTS: Record<string, Pick<MembersInquiry, "sort" | "direction">> = {
+const SORTS = {
   "Newest first": { sort: "createdAt", direction: "DESC" },
   "Oldest first": { sort: "createdAt", direction: "ASC" },
   "Nickname A-Z": { sort: "memberNick", direction: "ASC" },
   "Nickname Z-A": { sort: "memberNick", direction: "DESC" },
-};
+} satisfies Partial<Record<Text, Pick<MembersInquiry, "sort" | "direction">>>;
+const SORT_LABELS = Object.keys(SORTS) as (keyof typeof SORTS)[];
 
 /** The administrator finds, changes and deletes members */
 export default function MemberList() {
+  const { language, t } = useLanguage();
   const me = useMember();
   const [page, setPage] = useState(1);
-  const [sort, setSort] = useState("Newest first");
+  const [sort, setSort] = useState<keyof typeof SORTS>("Newest first");
   const [text, setText] = useState("");
   const [edited, setEdited] = useState<Member | null>(null);
   const { data, previousData, error, refetch } = useQuery(GET_MEMBERS, {
@@ -37,16 +41,18 @@ export default function MemberList() {
   if (error) {
     return (
       <p role="alert" className="hint">
-        {errorCode(error) === "FORBIDDEN"
-          ? "This account is not an administrator."
-          : "Members could not be loaded. Please try again later."}
+        {t(
+          errorCode(error) === "FORBIDDEN"
+            ? "This account is not an administrator."
+            : "Members could not be loaded. Please try again later.",
+        )}
       </p>
     );
   }
 
   // The old list stays until the new one comes, so the page does not jump while typing
   const answer = (data ?? previousData)?.getAllMembersByAdmin;
-  if (!answer) return <p className="hint">Loading...</p>;
+  if (!answer) return <p className="hint">{t("Loading...")}</p>;
 
   const { list, metaCounter } = answer;
   const total = metaCounter[0]?.total ?? 0;
@@ -54,13 +60,16 @@ export default function MemberList() {
 
   const block = ({ _id, memberNick, memberStatus }: Member) => {
     const isActive = memberStatus === "ACTIVE";
-    if (isActive && !window.confirm(`Block ${memberNick}? This member will not be able to sign in.`)) return;
+    if (isActive && !window.confirm(t("Block {name}? This member will not be able to sign in.", { name: memberNick })))
+      return;
     // The error is shown above the table
     updateMember({ variables: { input: { _id, memberStatus: isActive ? "BLOCK" : "ACTIVE" } } }).catch(() => {});
   };
 
   const remove = async ({ _id, memberNick }: Member) => {
-    const question = `Delete ${memberNick}? The account, its favorites and inquiries are deleted forever.`;
+    const question = t("Delete {name}? The account, its favorites and inquiries are deleted forever.", {
+      name: memberNick,
+    });
     if (!window.confirm(question)) return;
     try {
       await deleteMember({ variables: { memberId: _id } });
@@ -76,46 +85,48 @@ export default function MemberList() {
       <AdminTabs />
       <section>
         <h2>
-          <Icon name="users" /> Members
+          <Icon name="users" /> {t("Members")}
         </h2>
         <div className="filters">
           <SearchField
-            label="Search by nickname or phone"
+            label={t("Search by nickname or phone")}
             onSearch={(next) => {
               setText(next);
               setPage(1);
             }}
           />
           <select
-            aria-label="Sort"
+            aria-label={t("Sort")}
             value={sort}
             onChange={(event) => {
-              setSort(event.target.value);
+              setSort(event.target.value as keyof typeof SORTS);
               setPage(1);
             }}
           >
-            {Object.keys(SORTS).map((label) => (
-              <option key={label}>{label}</option>
+            {SORT_LABELS.map((label) => (
+              <option key={label} value={label}>
+                {t(label)}
+              </option>
             ))}
           </select>
         </div>
         <p className="hint" role="status">
-          {total ? `${total} found` : "Nobody found."}
+          {total ? t("{count} found", { count: total }) : t("Nobody found.")}
         </p>
         {(deleteState.error || blockState.error) && (
           <p role="alert" className="hint">
-            Not saved. Please try again.
+            {t("Not saved. Please try again.")}
           </p>
         )}
         {list.length > 0 && (
           <table>
             <thead>
               <tr>
-                <th>Nickname</th>
-                <th>Phone</th>
-                <th>Joined</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th>{t("Nickname")}</th>
+                <th>{t("Phone")}</th>
+                <th>{t("Joined")}</th>
+                <th>{t("Status")}</th>
+                <th>{t("Actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -127,45 +138,47 @@ export default function MemberList() {
                       <a href={`tel:${member.memberPhone.replace(/[^\d+]/g, "")}`}>{member.memberPhone}</a>
                     )}
                   </td>
-                  <td>{formatDate(member.createdAt)}</td>
+                  <td>{formatDate(member.createdAt, language)}</td>
                   <td>
                     <span className={`status ${member.memberStatus === "ACTIVE" ? "new" : "blocked"}`}>
-                      {member.memberStatus === "ACTIVE" ? "Active" : "Blocked"}
+                      {t(member.memberStatus === "ACTIVE" ? "Active" : "Blocked")}
                     </span>
-                    {member.memberType === "ADMIN" && " Admin"}
+                    {member.memberType === "ADMIN" && ` ${t("Admin")}`}
                   </td>
                   <td>
                     {/* The API does not let admins change themselves here or delete an admin */}
                     {member.memberNick === me?.memberNick ? (
-                      "This is you"
+                      t("This is you")
                     ) : (
                       <div className="actions">
                         <button
                           type="button"
                           className="mark"
-                          aria-label={`Edit ${member.memberNick}`}
+                          aria-label={t("Edit {name}", { name: member.memberNick })}
                           onClick={() => setEdited(member)}
                         >
-                          Edit
+                          {t("Edit")}
                         </button>
                         <button
                           type="button"
                           className="mark"
-                          aria-label={`${member.memberStatus === "ACTIVE" ? "Block" : "Unblock"} ${member.memberNick}`}
+                          aria-label={t(member.memberStatus === "ACTIVE" ? "Block {name}" : "Unblock {name}", {
+                            name: member.memberNick,
+                          })}
                           disabled={isBusy}
                           onClick={() => block(member)}
                         >
-                          {member.memberStatus === "ACTIVE" ? "Block" : "Unblock"}
+                          {t(member.memberStatus === "ACTIVE" ? "Block" : "Unblock")}
                         </button>
                         {member.memberType !== "ADMIN" && (
                           <button
                             type="button"
                             className="mark delete"
-                            aria-label={`Delete ${member.memberNick}`}
+                            aria-label={t("Delete {name}", { name: member.memberNick })}
                             disabled={isBusy}
                             onClick={() => remove(member)}
                           >
-                            Delete
+                            {t("Delete")}
                           </button>
                         )}
                       </div>
@@ -177,15 +190,13 @@ export default function MemberList() {
           </table>
         )}
         {pages > 1 && (
-          <nav className="pages" aria-label="Pages">
+          <nav className="pages" aria-label={t("Pages")}>
             <button type="button" className="link" disabled={page === 1} onClick={() => setPage(page - 1)}>
-              ← Back
+              ← {t("Back")}
             </button>
-            <span>
-              Page {page} of {pages}
-            </span>
+            <span>{t("Page {page} of {pages}", { page, pages })}</span>
             <button type="button" className="link" disabled={page >= pages} onClick={() => setPage(page + 1)}>
-              Next →
+              {t("Next")} →
             </button>
           </nav>
         )}

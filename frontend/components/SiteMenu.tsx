@@ -4,6 +4,9 @@ import { usePathname } from "next/navigation";
 import { setMember, useMember } from "@/libs/auth";
 import { useFavorites } from "@/libs/favorites";
 import { COUNT_NEW, GET_INQUIRIES } from "@/libs/queries";
+import type { Text } from "@/libs/language";
+import { useLanguage } from "@/libs/useLanguage";
+import LanguageSwitch from "./LanguageSwitch";
 import Icon, { type IconName } from "./Icon";
 
 interface SiteMenuProps {
@@ -14,6 +17,7 @@ interface SiteMenuProps {
 
 /** Links of the site: a sidebar on a wide screen, a popover behind one button on a narrow one */
 export default function SiteMenu({ onSignIn, onHome }: SiteMenuProps) {
+  const { t } = useLanguage();
   const member = useMember();
   const { favorites } = useFavorites();
   const pathname = usePathname();
@@ -21,23 +25,23 @@ export default function SiteMenu({ onSignIn, onHome }: SiteMenuProps) {
   const { data } = useQuery(GET_INQUIRIES, { variables: COUNT_NEW, skip: !isAdmin, fetchPolicy: "network-only" });
   const newInquiries = isAdmin && data?.getAllInquiriesByAdmin.metaCounter[0]?.total;
 
-  const link = (href: string, icon: IconName, label: string, badge?: React.ReactNode) => (
+  const link = (href: string, icon: IconName, label: Text, badge?: React.ReactNode) => (
     <Link href={href} aria-current={href === pathname ? "page" : undefined}>
-      <Icon name={icon} /> {label} {badge}
+      <Icon name={icon} /> {t(label)} {badge}
     </Link>
   );
   const favoriteCount = Boolean(favorites?.length) && <span className="badge">♥ {favorites?.length}</span>;
 
   return (
     <div className="account">
-      <button type="button" className="burger" aria-label="Menu" popoverTarget="menu">
+      <button type="button" className="burger" aria-label={t("Menu")} popoverTarget="menu">
         ☰
       </button>
       <nav
         id="menu"
         className="menu"
         popover="auto"
-        aria-label="Site"
+        aria-label={t("Site")}
         // Every choice closes the popover
         onClick={(event) => event.currentTarget.hidePopover()}
       >
@@ -47,22 +51,28 @@ export default function SiteMenu({ onSignIn, onHome }: SiteMenuProps) {
           <small>Premium Living</small>
         </div>
         <Link href="/" aria-current={pathname === "/" ? "page" : undefined} onClick={onHome}>
-          <Icon name="home" /> Home
+          <Icon name="home" /> {t("Home")}
         </Link>
         {member && link("/my", "user", "My page", favoriteCount)}
         {member && link("/profile", "settings", "Profile")}
         {isAdmin &&
-          link("/admin", "shield", "Admin", Boolean(newInquiries) && <span className="badge">{newInquiries} new</span>)}
+          link(
+            "/admin",
+            "shield",
+            "Admin",
+            Boolean(newInquiries) && <span className="badge">{t("{count} new", { count: Number(newInquiries) })}</span>,
+          )}
         {isAdmin && link("/admin/members", "users", "Members")}
         {link("/help", "help", "Help")}
+        <LanguageSwitch />
 
         <div className="promo">
           <p>
-            Look around
+            {t("Look around")}
             <br />
-            before you call
+            {t("before you call")}
           </p>
-          <Link href="/help">Learn more →</Link>
+          <Link href="/help">{t("Learn more")} →</Link>
         </div>
         {member ? (
           <div className="user">
@@ -71,15 +81,15 @@ export default function SiteMenu({ onSignIn, onHome }: SiteMenuProps) {
             </span>
             <span>
               {member.memberNick}
-              <small>{isAdmin ? "Administrator" : "Member"}</small>
+              <small>{t(isAdmin ? "Administrator" : "Member")}</small>
             </span>
-            <button type="button" aria-label="Sign out" title="Sign out" onClick={() => setMember(null)}>
+            <button type="button" aria-label={t("Sign out")} title={t("Sign out")} onClick={() => setMember(null)}>
               <Icon name="signOut" />
             </button>
           </div>
         ) : (
           <button type="button" className="signin" onClick={onSignIn}>
-            Sign in
+            {t("Sign in")}
           </button>
         )}
       </nav>

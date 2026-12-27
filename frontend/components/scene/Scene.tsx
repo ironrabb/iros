@@ -5,6 +5,7 @@ import { Canvas } from "@react-three/fiber";
 import { type RefObject, useMemo, useRef, useState } from "react";
 import { placeApartments } from "@/libs/floorPlan";
 import { GET_FLOOR_ROOMS } from "@/libs/queries";
+import { useLanguage } from "@/libs/useLanguage";
 import ApartmentPicker from "./ApartmentPicker";
 import Building from "./Building";
 import Controls from "./Controls";
@@ -43,6 +44,7 @@ export default function Scene({
   isPanelFolded,
   joystickRef,
 }: SceneProps) {
+  const { t } = useLanguage();
   const [hovered, setHovered] = useState<number | null>(null);
   const labelRef = useRef<HTMLButtonElement>(null);
 
@@ -65,7 +67,7 @@ export default function Scene({
         camera={{ fov: 45, near: 1, far: 400, position: [50, 15, 92] }}
         role="img"
         onPointerMissed={() => !isWalking && onSelectApartment(null)}
-        aria-label="20-floor building on an evening street"
+        aria-label={t("20-floor building on an evening street")}
       >
         {isWalking && selected && apartments && apartment ? (
           <Walker floor={selected} apartment={apartment} apartments={apartments} joystickRef={joystickRef} />
@@ -94,8 +96,8 @@ export default function Scene({
       {hovered && !selected && (
         // The keyboard has the list of floors in the header
         <button type="button" className="floor" tabIndex={-1} ref={labelRef} onClick={() => selectFloor(hovered)}>
-          Floor {hovered}
-          <span className="touch"> · Open</span>
+          {t("Floor {floor}", { floor: hovered })}
+          <span className="touch"> · {t("Open")}</span>
         </button>
       )}
     </>

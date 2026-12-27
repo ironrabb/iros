@@ -1,10 +1,12 @@
 import { useQuery } from "@apollo/client/react";
 import { type FormEvent, useEffect, useRef } from "react";
 import { type Apartment, GET_APARTMENTS } from "@/libs/queries";
+import { useLanguage } from "@/libs/useLanguage";
 import Icon from "./Icon";
 
 /** Opens an apartment by its number */
 export default function ApartmentSearch({ onSelect }: { onSelect: (apartment: Apartment) => void }) {
+  const { t } = useLanguage();
   const { data } = useQuery(GET_APARTMENTS);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -28,7 +30,7 @@ export default function ApartmentSearch({ onSelect }: { onSelect: (apartment: Ap
       input.blur();
       return onSelect(found);
     }
-    input.setCustomValidity("There is no apartment with this number.");
+    input.setCustomValidity(t("There is no apartment with this number."));
     input.reportValidity();
   };
 
@@ -39,8 +41,8 @@ export default function ApartmentSearch({ onSelect }: { onSelect: (apartment: Ap
         ref={inputRef}
         type="search"
         inputMode="numeric"
-        aria-label="Apartment number"
-        placeholder="Apartment, e.g. 1203"
+        aria-label={t("Apartment number")}
+        placeholder={t("Apartment, e.g. 1203")}
         required
         onChange={(event) => event.target.setCustomValidity("")}
       />

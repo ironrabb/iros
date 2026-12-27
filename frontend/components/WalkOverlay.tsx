@@ -1,4 +1,5 @@
 import { type PointerEvent, type RefObject, useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/libs/useLanguage";
 import type { Move } from "./scene/Walker";
 
 interface WalkOverlayProps {
@@ -8,6 +9,7 @@ interface WalkOverlayProps {
 
 /** Exit button, hint and joystick over the walk through an apartment */
 export default function WalkOverlay({ joystickRef, onExit }: WalkOverlayProps) {
+  const { t } = useLanguage();
   const knobRef = useRef<HTMLSpanElement>(null);
   const [isMouseLocked, setIsMouseLocked] = useState(false);
 
@@ -49,14 +51,16 @@ export default function WalkOverlay({ joystickRef, onExit }: WalkOverlayProps) {
   return (
     <div className="walk">
       <button type="button" className="exit" onClick={onExit}>
-        ← Leave the apartment
+        ← {t("Leave the apartment")}
       </button>
       <p className="keys">
-        {isMouseLocked
-          ? "W A S D to walk, mouse to look around, Esc to show the cursor"
-          : "Click the room to look around with the mouse, Esc to leave"}
+        {t(
+          isMouseLocked
+            ? "W A S D to walk, mouse to look around, Esc to show the cursor"
+            : "Click the room to look around with the mouse, Esc to leave",
+        )}
       </p>
-      <p className="touch">Joystick to walk, drag to look around</p>
+      <p className="touch">{t("Joystick to walk, drag to look around")}</p>
       <div
         className="joystick"
         aria-hidden="true"

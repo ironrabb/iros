@@ -2,6 +2,8 @@ import { useQuery } from "@apollo/client/react";
 import { formatShortPrice } from "@/libs/apartments";
 import { FLOORS } from "@/libs/building";
 import { type Apartment, type ApartmentStatus, GET_APARTMENTS } from "@/libs/queries";
+import type { Text } from "@/libs/language";
+import { useLanguage } from "@/libs/useLanguage";
 import Icon, { type IconName } from "./Icon";
 import Sparkline from "./Sparkline";
 
@@ -18,6 +20,7 @@ interface HomeIntroProps {
 
 /** Around the whole building: a narrow screen only shows the title and the buttons */
 export default function HomeIntro({ onSelectFloor, onWalk }: HomeIntroProps) {
+  const { language, t } = useLanguage();
   const { data } = useQuery(GET_APARTMENTS);
 
   const all = data?.getApartments.list ?? [];
@@ -34,13 +37,13 @@ export default function HomeIntro({ onSelectFloor, onWalk }: HomeIntroProps) {
   );
   const lowestPrice = available.length ? Math.min(...available.map(({ apartmentPrice }) => apartmentPrice)) : null;
 
-  const stats: { label: string; value: React.ReactNode; icon: IconName; color: string; values: number[] }[] = [
+  const stats: { label: Text; value: React.ReactNode; icon: IconName; color: string; values: number[] }[] = [
     { label: "Available", value: available.length, icon: "home", color: "#4fc98a", values: perFloor(available) },
     { label: "Reserved", value: reserved.length, icon: "calendar", color: "#b07cf0", values: perFloor(reserved) },
     { label: "Sold", value: sold.length, icon: "key", color: "#6d93f5", values: perFloor(sold) },
     {
       label: "Price from",
-      value: lowestPrice ? formatShortPrice(lowestPrice) : "–",
+      value: lowestPrice ? formatShortPrice(lowestPrice, language) : "–",
       icon: "price",
       color: "#e0709f",
       values: lowestPrices,
@@ -58,26 +61,27 @@ export default function HomeIntro({ onSelectFloor, onWalk }: HomeIntroProps) {
       <div className="hero">
         <p className="residence">✦ IROS Residence</p>
         <h2>
-          Find your <em>home</em>
+          {t("Find your")} <em>{t("home")}</em>
           <br />
-          above the city
+          {t("above the city")}
         </h2>
         <p>
-          Modern apartments. Premium lifestyle.
-          <br />A better tomorrow.
+          {t("Modern apartments. Premium lifestyle.")}
+          <br />
+          {t("A better tomorrow.")}
         </p>
         <button type="button" className="primary" onClick={() => onSelectFloor(FIRST_FLOOR)}>
-          Explore apartments →
+          {t("Explore apartments")} →
         </button>
         <button type="button" className="glass" disabled={!first} onClick={() => first && onWalk(first)}>
-          <Icon name="play" /> Walk inside
+          <Icon name="play" /> {t("Walk inside")}
         </button>
       </div>
 
       {data && (
         <>
           <div className="card total">
-            Total apartments
+            {t("Total apartments")}
             <strong>{all.length}</strong>
             <Icon name="building" />
           </div>
@@ -89,7 +93,7 @@ export default function HomeIntro({ onSelectFloor, onWalk }: HomeIntroProps) {
                   <Icon name={icon} />
                 </span>
                 <span>
-                  {label}
+                  {t(label)}
                   <strong>{value}</strong>
                 </span>
                 <Sparkline values={values} />

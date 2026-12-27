@@ -7,6 +7,8 @@ import { ApolloProvider } from "@apollo/client/react";
 import { useEffect, useState } from "react";
 import { getMember, setMember, subscribeMember } from "@/libs/auth";
 import { errorCode } from "@/libs/errors";
+import type { Language } from "@/libs/language";
+import { LanguageContext } from "@/libs/useLanguage";
 
 // In development the API runs on the computer that serves the site, a phone opens it by the address in the network
 const API_URL =
@@ -23,7 +25,7 @@ const errorLink = new ErrorLink(({ error }) => {
   if (errorCode(error) === "UNAUTHENTICATED") setMember(null);
 });
 
-export default function Providers({ children }: { children: React.ReactNode }) {
+export default function Providers({ language, children }: { language: Language; children: React.ReactNode }) {
   // Created per render tree, so server requests never share one cache
   const [client] = useState(
     () =>
@@ -42,5 +44,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     [client],
   );
 
-  return <ApolloProvider client={client}>{children}</ApolloProvider>;
+  return (
+    <ApolloProvider client={client}>
+      <LanguageContext value={language}>{children}</LanguageContext>
+    </ApolloProvider>
+  );
 }

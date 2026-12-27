@@ -1,6 +1,8 @@
+import type { Language, Text, Translate } from "./language";
+
 import type { ApartmentStatus } from "./queries";
 
-export const STATUS_LABELS: Record<ApartmentStatus, string> = {
+export const STATUS_LABELS: Record<ApartmentStatus, Text> = {
   AVAILABLE: "Available",
   RESERVED: "Reserved",
   SOLD: "Sold",
@@ -16,10 +18,9 @@ const price = new Intl.NumberFormat("en", { style: "currency", currency: "KRW" }
 
 export const formatPrice = (won: number) => price.format(won);
 
-const shortPrice = new Intl.NumberFormat("en", { style: "currency", currency: "KRW", notation: "compact" });
+/** For example ₩317M, in Korean ₩3.2억 */
+export const formatShortPrice = (won: number, language: Language) =>
+  new Intl.NumberFormat(language, { style: "currency", currency: "KRW", notation: "compact" }).format(won);
 
-/** For example ₩317M */
-export const formatShortPrice = (won: number) => shortPrice.format(won);
-
-export const formatBedrooms = (count: number) =>
-  count === 0 ? "Studio" : count === 1 ? "1 bedroom" : `${count} bedrooms`;
+export const formatBedrooms = (count: number, t: Translate) =>
+  count === 0 ? t("Studio") : count === 1 ? t("1 bedroom") : t("{count} bedrooms", { count });
