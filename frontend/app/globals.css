@@ -470,10 +470,6 @@ h2 > .icon {
   gap: 0.75rem;
 }
 
-.search {
-  display: none;
-}
-
 .panel dl {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -1230,48 +1226,6 @@ body:has(.page) {
   /* The same is on the line below the building */
   header:has(+ .home) > p:not([role="alert"]) {
     display: none;
-  }
-
-  .search {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    box-sizing: border-box;
-    width: min(26rem, 22vw);
-    height: 2.75rem;
-    padding: 0 0.6rem 0 1rem;
-    border: 1px solid var(--line);
-    border-radius: 2rem;
-    background: rgb(27 26 58 / 80%);
-    pointer-events: auto;
-  }
-
-  .search:focus-within {
-    border-color: var(--violet);
-  }
-
-  .search input {
-    flex: 1;
-    min-width: 0;
-    border: 0;
-    outline: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-  }
-
-  .search input::placeholder {
-    color: var(--muted);
-  }
-
-  .search kbd {
-    padding: 0.15rem 0.5rem;
-    border: 1px solid var(--line);
-    border-radius: 0.4rem;
-    color: var(--muted);
-    font:
-      0.75rem system-ui,
-      sans-serif;
   }
 
   .home {

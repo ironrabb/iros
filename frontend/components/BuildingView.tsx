@@ -2,14 +2,12 @@
 
 import { useCallback, useRef, useState } from "react";
 import SiteMenu from "./SiteMenu";
-import ApartmentSearch from "./ApartmentSearch";
 import ApartmentSummary from "./ApartmentSummary";
 import AuthDialog from "./AuthDialog";
 import FloorPanel from "./FloorPanel";
 import FloorSelect from "./FloorSelect";
 import HomeIntro from "./HomeIntro";
 import { HowGuide } from "./HowItWorks";
-import type { Apartment } from "@/libs/queries";
 import SceneLoader from "./scene/SceneLoader";
 import type { Move } from "./scene/Walker";
 import WalkOverlay from "./WalkOverlay";
@@ -36,7 +34,6 @@ export default function BuildingView({ initialFloor, initialApartmentId }: Build
   };
   const selectFloor = (next: number | null) => show(next, null);
   const selectApartment = (next: string | null) => show(floor, next);
-  const open = (apartment: Apartment) => show(apartment.apartmentFloor, apartment._id);
 
   return (
     <main>
@@ -57,7 +54,6 @@ export default function BuildingView({ initialFloor, initialApartmentId }: Build
         <>
           <header className={floor ? "shade" : undefined}>
             <h1>IROS</h1>
-            <ApartmentSearch onSelect={open} />
             <ApartmentSummary />
             {/* The same choice as in the 3D scene, for the keyboard and screen readers */}
             <FloorSelect floor={floor} onChange={selectFloor} />
