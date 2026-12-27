@@ -1,5 +1,6 @@
 import { useQuery } from "@apollo/client/react";
 import { formatBedrooms, formatPrice } from "@/libs/apartments";
+import { useMember } from "@/libs/auth";
 import { GET_APARTMENTS } from "@/libs/queries";
 import ApartmentList from "./ApartmentList";
 import ContactForm from "./ContactForm";
@@ -29,6 +30,7 @@ export default function FloorPanel({
   onWalk,
   onClose,
 }: FloorPanelProps) {
+  const member = useMember();
   const { data, error } = useQuery(GET_APARTMENTS);
   const apartments = data?.getApartments.list.filter((apartment) => apartment.apartmentFloor === floor);
   const chosen = apartments?.find((apartment) => apartment._id === apartmentId);
@@ -74,7 +76,14 @@ export default function FloorPanel({
             Walk inside
           </button>
           <FavoriteButton apartmentId={chosen._id} onSignIn={onSignIn} />
-          {chosen.apartmentStatus !== "SOLD" && <ContactForm key={chosen._id} apartmentId={chosen._id} />}
+          {chosen.apartmentStatus !== "SOLD" && (
+            // Another member starts with a new form
+            <ContactForm
+              key={`${chosen._id} ${member?.accessToken}`}
+              apartmentId={chosen._id}
+              apartmentNumber={chosen.apartmentNumber}
+            />
+          )}
         </>
       ) : (
         <>

@@ -162,6 +162,21 @@ export const GET_MY_INQUIRIES: TypedDocumentNode<{
   }
 `;
 
+/** Contacts of the member from the latest inquiry */
+export const GET_LAST_INQUIRY: TypedDocumentNode<{
+  getMyInquiries: { list: Pick<Inquiry, "_id" | "inquiryName" | "inquiryPhone">[] };
+}> = gql`
+  query GetLastInquiry {
+    getMyInquiries(input: { page: 1, limit: 1 }) {
+      list {
+        _id
+        inquiryName
+        inquiryPhone
+      }
+    }
+  }
+`;
+
 /** The answer has the id, so Apollo updates the inquiry in the list by itself */
 export const UPDATE_INQUIRY: TypedDocumentNode<
   { updateInquiryByAdmin: Pick<Inquiry, "_id" | "inquiryStatus"> },
