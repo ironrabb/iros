@@ -599,6 +599,7 @@ header .account {
   margin-top: 0.75rem;
 }
 
+.consent a,
 .page section a,
 .page table a {
   color: var(--blue);

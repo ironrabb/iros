@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import PageNav from "@/components/PageNav";
+import { EMAIL, PHONE } from "@/libs/contacts";
 
 export const metadata: Metadata = {
   title: "Help - Iros",
   description: "How to choose an apartment, walk inside and leave an inquiry",
 };
-
-// Example contacts, replace them before publishing
-const PHONE = "+82 2 000 0000";
-const EMAIL = "hello@example.com";
 
 const QUESTIONS: [question: string, answer: string][] = [
   [
@@ -56,6 +54,9 @@ export default function Help() {
         </p>
         <p>
           Email: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        </p>
+        <p>
+          <Link href="/privacy">What we store about you</Link>
         </p>
       </section>
     </main>
