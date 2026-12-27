@@ -3,11 +3,11 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
 import { Inquiries, Inquiry } from '../../libs/dto/inquiry/inquiry';
 import { OrdinaryInquiry } from '../../libs/dto/common.input';
-import { InquiryInput } from '../../libs/dto/inquiry/inquiry.input';
+import { InquiriesInquiry, InquiryInput } from '../../libs/dto/inquiry/inquiry.input';
 import { InquiryUpdate } from '../../libs/dto/inquiry/inquiry.update';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { T } from '../../libs/types/common';
-import { lookupApartment } from '../../libs/config';
+import { lookupApartment, searchMatch } from '../../libs/config';
 import { ApartmentService } from '../apartment/apartment.service';
 
 @Injectable()
@@ -31,8 +31,10 @@ export class InquiryService {
 		return await this.findInquiries({ memberId }, input);
 	}
 
-	public async getAllInquiriesByAdmin(input: OrdinaryInquiry): Promise<Inquiries> {
-		return await this.findInquiries({}, input);
+	public async getAllInquiriesByAdmin(input: InquiriesInquiry): Promise<Inquiries> {
+		const match = searchMatch(input.text, 'inquiryName', 'inquiryPhone');
+		if (input.status) match.inquiryStatus = input.status;
+		return await this.findInquiries(match, input);
 	}
 
 	private async findInquiries(match: T, input: OrdinaryInquiry): Promise<Inquiries> {

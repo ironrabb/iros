@@ -2,6 +2,8 @@ import { Field, InputType } from '@nestjs/graphql';
 import { IsNotEmpty, IsOptional, Length, Matches, MaxLength } from 'class-validator';
 import { ObjectId } from 'mongoose';
 import { phonePattern } from '../../config';
+import { InquiryStatus } from '../../enums/inquiry.enum';
+import { OrdinaryInquiry } from '../common.input';
 
 @InputType()
 export class InquiryInput {
@@ -23,4 +25,16 @@ export class InquiryInput {
 	@IsNotEmpty()
 	@Field(() => String)
 	apartmentId: ObjectId;
+}
+
+@InputType()
+export class InquiriesInquiry extends OrdinaryInquiry {
+	@IsOptional()
+	@MaxLength(50)
+	@Field(() => String, { nullable: true, description: 'Part of a name or of a phone number' })
+	text?: string;
+
+	@IsOptional()
+	@Field(() => InquiryStatus, { nullable: true })
+	status?: InquiryStatus;
 }

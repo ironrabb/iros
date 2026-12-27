@@ -5,7 +5,7 @@ import { ObjectId } from 'mongoose';
 import { InquiryService } from './inquiry.service';
 import { Inquiries, Inquiry } from '../../libs/dto/inquiry/inquiry';
 import { OrdinaryInquiry } from '../../libs/dto/common.input';
-import { InquiryInput } from '../../libs/dto/inquiry/inquiry.input';
+import { InquiriesInquiry, InquiryInput } from '../../libs/dto/inquiry/inquiry.input';
 import { InquiryUpdate } from '../../libs/dto/inquiry/inquiry.update';
 import { MemberType } from '../../libs/enums/member.enum';
 import { AuthMember } from '../auth/decorators/authMember.decorator';
@@ -46,7 +46,7 @@ export class InquiryResolver {
 	@Roles(MemberType.ADMIN)
 	@UseGuards(RolesGuard)
 	@Query(() => Inquiries)
-	public async getAllInquiriesByAdmin(@Args('input') input: OrdinaryInquiry): Promise<Inquiries> {
+	public async getAllInquiriesByAdmin(@Args('input') input: InquiriesInquiry): Promise<Inquiries> {
 		console.log('Query: getAllInquiriesByAdmin');
 		return await this.inquiryService.getAllInquiriesByAdmin(input);
 	}

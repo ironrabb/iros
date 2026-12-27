@@ -151,10 +151,10 @@ export interface Inquiry {
 
 export const GET_INQUIRIES: TypedDocumentNode<
   { getAllInquiriesByAdmin: { list: Inquiry[]; metaCounter: { total: number }[] } },
-  { page: number; limit: number }
+  { input: { page: number; limit: number; text: string; status: InquiryStatus | null } }
 > = gql`
-  query GetInquiries($page: Int!, $limit: Int!) {
-    getAllInquiriesByAdmin(input: { page: $page, limit: $limit }) {
+  query GetInquiries($input: InquiriesInquiry!) {
+    getAllInquiriesByAdmin(input: $input) {
       list {
         _id
         inquiryName
