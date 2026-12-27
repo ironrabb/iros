@@ -4,8 +4,8 @@ import { setMember, useMember } from "@/libs/auth";
 import { useFavorites } from "@/libs/favorites";
 
 interface SiteMenuProps {
-  /** Only next to the building, the other pages have no panel and no sign in window for the menu */
-  onSignIn?: () => void;
+  onSignIn: () => void;
+  /** Only next to the building, the other pages have no panel for it */
   onFavorites?: () => void;
 }
 
@@ -30,7 +30,7 @@ export default function SiteMenu({ onSignIn, onFavorites }: SiteMenuProps) {
       >
         {member && <p className="hint">{member.memberNick}</p>}
         {!isHome && <Link href="/">Home</Link>}
-        <Link href="/my">My page</Link>
+        {member && <Link href="/my">My page</Link>}
         {member && onFavorites && (
           <button type="button" onClick={onFavorites}>
             Favorites <span className="heart">♥</span> {favorites?.length ?? ""}
@@ -43,11 +43,9 @@ export default function SiteMenu({ onSignIn, onFavorites }: SiteMenuProps) {
             Sign out
           </button>
         ) : (
-          onSignIn && (
-            <button type="button" onClick={onSignIn}>
-              Sign in
-            </button>
-          )
+          <button type="button" onClick={onSignIn}>
+            Sign in
+          </button>
         )}
       </nav>
     </div>
