@@ -2,6 +2,8 @@ import { useSyncExternalStore } from "react";
 
 export interface SignedMember {
   memberNick: string;
+  /** Missing for members from before the phone was asked at sign up */
+  memberPhone?: string | null;
   memberType: "USER" | "ADMIN";
   accessToken: string;
 }

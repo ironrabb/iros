@@ -3,6 +3,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { setMember, type SignedMember } from "@/libs/auth";
 import { errorCode } from "@/libs/errors";
 import { LOGIN, SIGNUP } from "@/libs/queries";
+import PhoneField from "./PhoneField";
 
 const ERRORS: Record<string, string> = {
   UNAUTHENTICATED: "Wrong nickname or password.",
@@ -24,8 +25,8 @@ export default function AuthDialog({ onClose }: { onClose: () => void }) {
     if (!ref.current?.open) ref.current?.showModal();
   }, []);
 
-  const finish = ({ memberNick, memberType, accessToken }: SignedMember) => {
-    setMember({ memberNick, memberType, accessToken });
+  const finish = ({ memberNick, memberPhone, memberType, accessToken }: SignedMember) => {
+    setMember({ memberNick, memberPhone, memberType, accessToken });
     onClose();
   };
 
@@ -35,7 +36,7 @@ export default function AuthDialog({ onClose }: { onClose: () => void }) {
     const input = { memberNick: String(form.get("nick")), memberPassword: String(form.get("password")) };
     try {
       if (isNew) {
-        const { data } = await signup({ variables: { input } });
+        const { data } = await signup({ variables: { input: { ...input, memberPhone: String(form.get("phone")) } } });
         if (data) finish(data.signup);
       } else {
         const { data } = await login({ variables: { input } });
@@ -78,6 +79,7 @@ export default function AuthDialog({ onClose }: { onClose: () => void }) {
             maxLength={72}
           />
         </label>
+        {isNew && <PhoneField />}
         {error && (
           <p role="alert">{ERRORS[errorCode(error) ?? ""] ?? "Something went wrong. Please try again later."}</p>
         )}

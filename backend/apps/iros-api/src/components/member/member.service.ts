@@ -22,11 +22,12 @@ export class MemberService {
 		private readonly authService: AuthService,
 	) {}
 
-	public async signup({ memberNick, memberPassword }: MemberInput): Promise<Member> {
+	public async signup({ memberNick, memberPhone, memberPassword }: MemberInput): Promise<Member> {
 		const hashedPassword = await this.authService.hashPassword(memberPassword);
 		try {
 			const member = await this.memberModel.create({
 				memberNick,
+				memberPhone,
 				memberPassword: hashedPassword,
 				memberType: MemberType.USER, // admins are created only by the seed script
 			});

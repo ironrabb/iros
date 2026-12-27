@@ -200,22 +200,25 @@ export const LOGIN: TypedDocumentNode<{ login: SignedMember }, { input: MemberIn
     login(input: $input) {
       _id
       memberNick
+      memberPhone
       memberType
       accessToken
     }
   }
 `;
 
-export const SIGNUP: TypedDocumentNode<{ signup: SignedMember }, { input: MemberInput }> = gql`
-  mutation Signup($input: MemberInput!) {
-    signup(input: $input) {
-      _id
-      memberNick
-      memberType
-      accessToken
+export const SIGNUP: TypedDocumentNode<{ signup: SignedMember }, { input: MemberInput & { memberPhone: string } }> =
+  gql`
+    mutation Signup($input: MemberInput!) {
+      signup(input: $input) {
+        _id
+        memberNick
+        memberPhone
+        memberType
+        accessToken
+      }
     }
-  }
-`;
+  `;
 
 export const GET_FAVORITES: TypedDocumentNode<{
   getFavorites: { list: { __typename: "Apartment"; _id: string }[] };

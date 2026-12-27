@@ -3,6 +3,7 @@ import { type FormEvent, useState } from "react";
 import { useMember } from "@/libs/auth";
 import { errorCode } from "@/libs/errors";
 import { CREATE_INQUIRY, GET_LAST_INQUIRY } from "@/libs/queries";
+import PhoneField from "./PhoneField";
 
 function errorText(error: unknown) {
   const code = errorCode(error);
@@ -23,7 +24,8 @@ export default function ContactForm({ apartmentId, apartmentNumber }: ContactFor
   const [createInquiry, { data, loading, error }] = useMutation(CREATE_INQUIRY);
   // A member does not type the same name and phone again
   const last = useQuery(GET_LAST_INQUIRY, { skip: !member, fetchPolicy: "network-only" });
-  const { inquiryName: name = member?.memberNick, inquiryPhone: phone } = last.data?.getMyInquiries.list[0] ?? {};
+  const { inquiryName: name = member?.memberNick, inquiryPhone: phone = member?.memberPhone } =
+    last.data?.getMyInquiries.list[0] ?? {};
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -74,20 +76,7 @@ export default function ContactForm({ apartmentId, apartmentNumber }: ContactFor
           maxLength={50}
         />
       </label>
-      <label>
-        Phone
-        <input
-          name="phone"
-          type="tel"
-          autoComplete="tel"
-          defaultValue={phone}
-          autoFocus={Boolean(name && !phone)}
-          placeholder="+82 10 1234 5678"
-          title="Digits, spaces, brackets and dashes, for example +82 10 1234 5678"
-          required
-          pattern="\+?\d[\d \(\)\-]{6,19}"
-        />
-      </label>
+      <PhoneField defaultValue={phone ?? undefined} autoFocus={Boolean(name && !phone)} />
       <label>
         Comment (optional)
         <textarea

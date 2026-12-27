@@ -17,6 +17,9 @@ export class Member {
 	@Field(() => String)
 	memberNick: string;
 
+	@Field(() => String, { nullable: true })
+	memberPhone?: string;
+
 	memberPassword?: string;
 
 	@Field(() => String, { nullable: true })

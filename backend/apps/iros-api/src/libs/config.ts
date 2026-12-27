@@ -4,6 +4,8 @@ import { Message } from './enums/common.enum';
 
 export const availableApartmentSorts = ['apartmentNumber', 'apartmentPrice', 'createdAt'];
 
+export const phonePattern = /^\+?\d[\d ()-]{6,19}$/;
+
 export const lookupLayout = {
 	$lookup: {
 		from: 'layouts',

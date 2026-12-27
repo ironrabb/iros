@@ -1,5 +1,6 @@
 import { Field, InputType } from '@nestjs/graphql';
 import { IsNotEmpty, Length, Matches, MaxLength } from 'class-validator';
+import { phonePattern } from '../../config';
 
 @InputType()
 export class MemberInput {
@@ -13,6 +14,11 @@ export class MemberInput {
 	@Length(8, 72) // bcrypt ignores everything after 72 bytes
 	@Field(() => String)
 	memberPassword: string;
+
+	@IsNotEmpty()
+	@Matches(phonePattern, { message: 'memberPhone must be a valid phone number' })
+	@Field(() => String)
+	memberPhone: string;
 }
 
 @InputType()

@@ -23,6 +23,12 @@ const MemberSchema = new Schema(
 			unique: true,
 		},
 
+		// Missing for the admin of the seed and for members from before this field
+		memberPhone: {
+			type: String,
+			trim: true,
+		},
+
 		memberPassword: {
 			type: String,
 			select: false,
