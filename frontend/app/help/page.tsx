@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Icon from "@/components/Icon";
 import PageNav from "@/components/PageNav";
 import { EMAIL, PHONE } from "@/libs/contacts";
 
@@ -51,7 +52,9 @@ export default function Help() {
           ))}
         </div>
         <section>
-          <h2>Contact us</h2>
+          <h2>
+            <Icon name="mail" /> Contact us
+          </h2>
           <p>
             Phone: <a href={`tel:${PHONE.replaceAll(" ", "")}`}>{PHONE}</a>
           </p>

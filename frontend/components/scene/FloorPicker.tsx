@@ -72,7 +72,7 @@ export default function FloorPicker({ floor, labelRef, onHover, onSelect }: Floo
         <group position={balconyPosition(floor)}>
           <mesh geometry={wall}>
             <meshBasicMaterial
-              color="#2ec8ff"
+              color="#c07bff"
               transparent
               opacity={0.3}
               side={DoubleSide}
@@ -82,7 +82,7 @@ export default function FloorPicker({ floor, labelRef, onHover, onSelect }: Floo
           </mesh>
           {[0, FLOOR_HEIGHT - 0.14].map((y) => (
             <mesh key={y} geometry={edge} position={[0, y, 0]}>
-              <meshBasicMaterial color="#2ec8ff" toneMapped={false} />
+              <meshBasicMaterial color="#c07bff" toneMapped={false} />
             </mesh>
           ))}
         </group>

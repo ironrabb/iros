@@ -5,21 +5,29 @@ import { useState } from "react";
 import { formatDate } from "@/libs/dates";
 import { errorCode } from "@/libs/errors";
 import { downloadTable, phoneCell } from "@/libs/excel";
-import { GET_INQUIRIES, type Inquiry, type InquiryStatus, UPDATE_INQUIRY } from "@/libs/queries";
+import {
+  COUNT_NEW,
+  GET_INQUIRIES,
+  type Inquiry,
+  INQUIRY_LABELS as LABELS,
+  type InquiryStatus,
+  UPDATE_INQUIRY,
+} from "@/libs/queries";
 import SearchField from "./SearchField";
 
 const LIMIT = 20;
-const LABELS: Record<InquiryStatus, string> = { NEW: "New", PROCESSED: "Contacted" };
 
 /** Status of an inquiry and a button that changes it, also back after a mistake */
 function StatusSwitch({ inquiry: { _id, inquiryName, inquiryStatus } }: { inquiry: Inquiry }) {
-  const [update, { loading, error }] = useMutation(UPDATE_INQUIRY);
+  const [update, { loading, error }] = useMutation(UPDATE_INQUIRY, {
+    refetchQueries: [{ query: GET_INQUIRIES, variables: COUNT_NEW }],
+  });
   const next: InquiryStatus = inquiryStatus === "NEW" ? "PROCESSED" : "NEW";
   const action = `Mark as ${LABELS[next].toLowerCase()}`;
 
   return (
     <>
-      <span className={inquiryStatus === "NEW" ? "status new" : "status"}>{LABELS[inquiryStatus]}</span>
+      <span className={inquiryStatus === "NEW" ? "status new" : "status contacted"}>{LABELS[inquiryStatus]}</span>
       <button
         type="button"
         className="mark"

@@ -190,7 +190,7 @@ function Building({ openFloor }: { openFloor: number | null }) {
         <boxGeometry args={[6.6, 0.08, 3.6]} />
         <meshBasicMaterial color={GLOW} toneMapped={false} />
       </mesh>
-      <NeonSign text="IROS" color="#ff2e4d" width={9} position={[0, 5.6, front + 1.2]} />
+      <NeonSign text="IROS" color="#ff4f86" width={9} position={[0, 5.6, front + 1.2]} />
     </group>
   );
 }

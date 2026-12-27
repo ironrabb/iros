@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { getMember, setMember } from "@/libs/auth";
 import { errorCode } from "@/libs/errors";
 import { GET_PROFILE, type Profile, UPDATE_PASSWORD, UPDATE_PROFILE } from "@/libs/queries";
+import Icon from "./Icon";
 import PhoneField from "./PhoneField";
 
 const FAILED = "Not saved. Please try again later.";
@@ -113,11 +114,15 @@ export default function ProfileForms() {
   return (
     <div className="columns">
       <section>
-        <h2>Contacts</h2>
+        <h2>
+          <Icon name="user" /> Contacts
+        </h2>
         <ContactsForm profile={data.getMyProfile} />
       </section>
       <section>
-        <h2>Password</h2>
+        <h2>
+          <Icon name="lock" /> Password
+        </h2>
         <PasswordForm />
       </section>
     </div>

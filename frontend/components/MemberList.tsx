@@ -7,6 +7,7 @@ import { formatDate } from "@/libs/dates";
 import { errorCode } from "@/libs/errors";
 import { DELETE_MEMBER, GET_MEMBERS, type Member, type MembersInquiry, UPDATE_MEMBER } from "@/libs/queries";
 import AdminTabs from "./AdminTabs";
+import Icon from "./Icon";
 import MemberEditDialog from "./MemberEditDialog";
 import SearchField from "./SearchField";
 
@@ -74,7 +75,9 @@ export default function MemberList() {
     <>
       <AdminTabs />
       <section>
-        <h2>Members</h2>
+        <h2>
+          <Icon name="users" /> Members
+        </h2>
         <div className="filters">
           <SearchField
             label="Search by nickname or phone"

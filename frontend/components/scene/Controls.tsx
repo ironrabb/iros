@@ -10,6 +10,31 @@ const FLIGHT_SECONDS = 1.3;
 const PANEL_BELOW = 700;
 const PANEL_WIDTH = 360;
 const PANEL_HEIGHT = 0.48;
+/** The same as in globals.css: a sidebar at the left and cards around the building */
+const WIDE = { width: 1100, height: 600 };
+const SIDEBAR_WIDTH = 220;
+
+/** Part of the picture that is shown, in parts of the screen size. A scale above 1 makes the building smaller. */
+interface View {
+  x: number;
+  y: number;
+  scale: number;
+}
+
+const isWide = ({ width, height }: { width: number; height: number }) => width >= WIDE.width && height >= WIDE.height;
+
+/** View with the middle of the picture at the given place of the screen */
+const place = (x: number, y: number, scale: number): View => ({ x: 0.5 - x * scale, y: 0.5 - y * scale, scale });
+
+/** Leaves the building or the rooms in the part of the screen without cards and panels */
+function findView(isFloorOpen: boolean, isPanelFolded: boolean, size: { width: number; height: number }): View {
+  if (!isFloorOpen) {
+    if (isWide(size)) return place(0.6, 0.45, 1.16);
+    return size.width < size.height ? place(0.5, 0.41, 1.22) : place(0.6, 0.5, 1);
+  }
+  if (size.width <= PANEL_BELOW) return { x: 0, y: isPanelFolded ? 0 : PANEL_HEIGHT / 2, scale: 1 };
+  return { x: (PANEL_WIDTH - (isWide(size) ? SIDEBAR_WIDTH : 0)) / 2 / size.width, y: 0, scale: 1 };
+}
 
 interface Flight {
   time: number;
@@ -17,6 +42,7 @@ interface Flight {
   toPosition: Vector3;
   fromTarget: Vector3;
   toTarget: Vector3;
+  fromView: View;
 }
 
 interface ControlsProps {
@@ -32,8 +58,7 @@ export default function Controls({ floor, apartment, isPanelFolded }: ControlsPr
   const isPortrait = size.width < size.height;
   const controlsRef = useRef<OrbitControls>(null);
   const flightRef = useRef<Flight>(null);
-  /** 0 outside, 1 when the picture is fully moved aside for the floor panel */
-  const shiftRef = useRef(0);
+  const viewRef = useRef<View>({ x: 0, y: 0, scale: 1 });
   const isAfterWalk = useRef(floor !== null);
 
   useLayoutEffect(() => {
@@ -59,7 +84,8 @@ export default function Controls({ floor, apartment, isPanelFolded }: ControlsPr
     let distance: number;
 
     if (floor) {
-      const freeWidth = size.width > PANEL_BELOW ? size.width - PANEL_WIDTH : size.width;
+      const freeWidth =
+        size.width > PANEL_BELOW ? size.width - PANEL_WIDTH - (isWide(size) ? SIDEBAR_WIDTH : 0) : size.width;
       const aspect = Math.min(freeWidth / size.height, 1);
       distance = (apartment?.radius ?? 15) / (Math.tan(MathUtils.degToRad(22.5)) * aspect);
       target.set(apartment?.center.x ?? 0, floorY(floor), apartment?.center.z ?? 0);
@@ -90,40 +116,41 @@ export default function Controls({ floor, apartment, isPanelFolded }: ControlsPr
       toPosition: new Vector3().setFromSpherical(direction).add(target),
       fromTarget: controls.target.clone(),
       toTarget: target,
+      fromView: viewRef.current,
     };
   }, [get, floor, apartment, isPortrait]);
 
   useFrame((state, delta) => {
     const controls = controlsRef.current;
     if (!controls) return;
-    // The panel can be folded only where it lies at the bottom
-    const isPanelOpen = floor !== null && !(isPanelFolded && state.size.width <= PANEL_BELOW);
+    const camera = state.camera as PerspectiveCamera;
+    const view = findView(floor !== null, isPanelFolded, state.size);
     const flight = flightRef.current;
     if (flight) {
       flight.time += Math.min(delta, 0.05);
       const progress = MathUtils.smootherstep(flight.time, 0, FLIGHT_SECONDS);
-      state.camera.position.lerpVectors(flight.fromPosition, flight.toPosition, progress);
+      camera.position.lerpVectors(flight.fromPosition, flight.toPosition, progress);
       controls.target.lerpVectors(flight.fromTarget, flight.toTarget, progress);
-      state.camera.lookAt(controls.target);
-      shiftRef.current = isPanelOpen ? Math.max(shiftRef.current, progress) : Math.min(shiftRef.current, 1 - progress);
-      if (progress < 1) return shiftCamera(state.camera as PerspectiveCamera, state.size, shiftRef.current);
+      camera.lookAt(controls.target);
+      viewRef.current = mixViews(flight.fromView, view, progress);
+      if (progress < 1) return showView(camera, state.size, viewRef.current);
       flightRef.current = null;
       controls.enabled = true;
     }
-    shiftRef.current = MathUtils.damp(shiftRef.current, isPanelOpen ? 1 : 0, 8, delta);
-    shiftCamera(state.camera as PerspectiveCamera, state.size, shiftRef.current);
+    viewRef.current = mixViews(viewRef.current, view, 1 - Math.exp(-8 * delta));
+    showView(camera, state.size, viewRef.current);
     controls.update();
   });
 
   return null;
 }
 
-/** Moves the picture aside, so the floor panel does not cover the rooms */
-function shiftCamera(camera: PerspectiveCamera, { width, height }: { width: number; height: number }, amount: number) {
-  const x = width > PANEL_BELOW ? (PANEL_WIDTH / 2) * amount : 0;
-  const y = width > PANEL_BELOW ? 0 : ((height * PANEL_HEIGHT) / 2) * amount;
-  const { view } = camera;
-  if (view && view.offsetX === x && view.offsetY === y && view.fullWidth === width && view.fullHeight === height)
-    return;
-  camera.setViewOffset(width, height, x, y, width, height);
+const mixViews = (from: View, to: View, part: number): View => ({
+  x: MathUtils.lerp(from.x, to.x, part),
+  y: MathUtils.lerp(from.y, to.y, part),
+  scale: MathUtils.lerp(from.scale, to.scale, part),
+});
+
+function showView(camera: PerspectiveCamera, { width, height }: { width: number; height: number }, view: View) {
+  camera.setViewOffset(width, height, view.x * width, view.y * height, width * view.scale, height * view.scale);
 }

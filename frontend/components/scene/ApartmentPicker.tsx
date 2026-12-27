@@ -72,7 +72,7 @@ export default function ApartmentPicker({ apartments, selected, onSelect }: Apar
         <>
           <mesh geometry={floor} position={[0, 0.04, 0]}>
             <meshBasicMaterial
-              color="#2ec8ff"
+              color="#c07bff"
               transparent
               opacity={0.16}
               depthWrite={false}
@@ -80,7 +80,7 @@ export default function ApartmentPicker({ apartments, selected, onSelect }: Apar
             />
           </mesh>
           <mesh geometry={edge} position={[0, WALL_CUT, 0]}>
-            <meshBasicMaterial color="#2ec8ff" toneMapped={false} />
+            <meshBasicMaterial color="#c07bff" toneMapped={false} />
           </mesh>
         </>
       )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@apollo/client/react";
+import Link from "next/link";
 import { useState } from "react";
 import { STATUS_COLORS, STATUS_LABELS } from "@/libs/apartments";
 import {
@@ -13,6 +14,7 @@ import {
 } from "@/libs/queries";
 import BuyerForm from "./BuyerForm";
 import FloorSelect from "./FloorSelect";
+import Icon from "./Icon";
 
 const STATUSES = Object.keys(STATUS_LABELS) as ApartmentStatus[];
 
@@ -22,7 +24,10 @@ interface StatusSelectProps {
   buyers?: Buyer[];
 }
 
-function StatusSelect({ apartment: { _id, apartmentNumber, apartmentStatus }, buyers }: StatusSelectProps) {
+function StatusSelect({
+  apartment: { _id, apartmentNumber, apartmentFloor, apartmentStatus },
+  buyers,
+}: StatusSelectProps) {
   const [update, { loading, error }] = useMutation(UPDATE_APARTMENT, { refetchQueries: [GET_BUYERS] });
   const buyer = buyers?.find((one) => one._id === _id);
 
@@ -42,6 +47,7 @@ function StatusSelect({ apartment: { _id, apartmentNumber, apartmentStatus }, bu
       <label>
         <span className="number">{apartmentNumber}</span>
         <select
+          className="status"
           value={apartmentStatus}
           disabled={loading}
           style={{ color: STATUS_COLORS[apartmentStatus] }}
@@ -54,6 +60,9 @@ function StatusSelect({ apartment: { _id, apartmentNumber, apartmentStatus }, bu
           ))}
         </select>
       </label>
+      <Link href={`/?floor=${apartmentFloor}&apartment=${_id}`} aria-label={`Open apartment ${apartmentNumber}`}>
+        Open →
+      </Link>
       {error && <p role="alert">Not saved. Please try again.</p>}
       {apartmentStatus === "SOLD" && buyers && <BuyerForm apartmentId={_id} buyer={buyer} />}
     </li>
@@ -69,7 +78,9 @@ export default function ApartmentStatuses() {
 
   return (
     <section className="statuses">
-      <h2>Apartments</h2>
+      <h2>
+        <Icon name="building" /> Apartments
+      </h2>
       <FloorSelect floor={floor} onChange={(next) => next && setFloor(next)} />
       {!apartments && <p className="hint">{error ? "Apartments could not be loaded." : "Loading..."}</p>}
       {buyers.error && <p role="alert">Buyers could not be loaded.</p>}

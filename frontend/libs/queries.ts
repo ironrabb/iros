@@ -139,6 +139,8 @@ export const CREATE_INQUIRY: TypedDocumentNode<{ createInquiry: { _id: string } 
 
 export type InquiryStatus = "NEW" | "PROCESSED";
 
+export const INQUIRY_LABELS: Record<InquiryStatus, string> = { NEW: "New", PROCESSED: "Contacted" };
+
 export interface Inquiry {
   _id: string;
   inquiryName: string;
@@ -148,6 +150,9 @@ export interface Inquiry {
   apartmentNumber: number | null;
   createdAt: string;
 }
+
+/** Only the total of the new inquiries is needed for the menu */
+export const COUNT_NEW = { input: { page: 1, limit: 1, text: "", status: "NEW" as const } };
 
 export const GET_INQUIRIES: TypedDocumentNode<
   { getAllInquiriesByAdmin: { list: Inquiry[]; metaCounter: { total: number }[] } },

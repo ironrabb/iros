@@ -4,6 +4,7 @@ import { useQuery } from "@apollo/client/react";
 import { useRouter } from "next/navigation";
 import { formatDate } from "@/libs/dates";
 import { GET_MY_INQUIRIES } from "@/libs/queries";
+import Icon from "./Icon";
 
 /** Inquiries sent by the member, a click opens the apartment in the building */
 export default function MyInquiries() {
@@ -14,7 +15,9 @@ export default function MyInquiries() {
 
   return (
     <section>
-      <h2>Inquiries</h2>
+      <h2>
+        <Icon name="mail" /> Inquiries
+      </h2>
       {!list && <p className="hint">{error ? "Inquiries could not be loaded." : "Loading..."}</p>}
       {list?.length === 0 && <p className="hint">Nothing here yet. Open an apartment and press “Contact”.</p>}
       <ul>
@@ -28,7 +31,7 @@ export default function MyInquiries() {
               }
             >
               <span className="number">{apartmentNumber}</span>
-              <span className={inquiryStatus === "NEW" ? "status" : "status new"}>
+              <span className={inquiryStatus === "NEW" ? "status contacted" : "status new"}>
                 {inquiryStatus === "NEW" ? "Sent" : "Contacted"}
               </span>
               <span className="message">{inquiryMessage}</span>
