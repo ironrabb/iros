@@ -6,6 +6,10 @@ export const metadata: Metadata = {
   description: "How to choose an apartment, walk inside and leave an inquiry",
 };
 
+// Example contacts, replace them before publishing
+const PHONE = "+82 2 000 0000";
+const EMAIL = "hello@example.com";
+
 const QUESTIONS: [question: string, answer: string][] = [
   [
     "How do I choose an apartment?",
@@ -45,6 +49,15 @@ export default function Help() {
           <p>{answer}</p>
         </details>
       ))}
+      <section>
+        <h2>Contact us</h2>
+        <p>
+          Phone: <a href={`tel:${PHONE.replaceAll(" ", "")}`}>{PHONE}</a>
+        </p>
+        <p>
+          Email: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        </p>
+      </section>
     </main>
   );
 }
