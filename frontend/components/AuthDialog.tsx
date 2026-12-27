@@ -3,6 +3,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { setMember, type SignedMember } from "@/libs/auth";
 import { errorCode } from "@/libs/errors";
 import { LOGIN, SIGNUP } from "@/libs/queries";
+import ConsentField from "./ConsentField";
 import PhoneField from "./PhoneField";
 
 const ERRORS: Record<string, string> = {
@@ -79,7 +80,12 @@ export default function AuthDialog({ onClose }: { onClose: () => void }) {
             maxLength={72}
           />
         </label>
-        {isNew && <PhoneField />}
+        {isNew && (
+          <>
+            <PhoneField />
+            <ConsentField />
+          </>
+        )}
         {error && (
           <p role="alert">{ERRORS[errorCode(error) ?? ""] ?? "Something went wrong. Please try again later."}</p>
         )}

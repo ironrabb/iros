@@ -3,6 +3,7 @@ import { type FormEvent, useState } from "react";
 import { useMember } from "@/libs/auth";
 import { errorCode } from "@/libs/errors";
 import { CREATE_INQUIRY, GET_LAST_INQUIRY } from "@/libs/queries";
+import ConsentField from "./ConsentField";
 import PhoneField from "./PhoneField";
 
 function errorText(error: unknown) {
@@ -86,6 +87,7 @@ export default function ContactForm({ apartmentId, apartmentNumber }: ContactFor
           defaultValue={`Hello! I am interested in apartment ${apartmentNumber}. Please call me.`}
         />
       </label>
+      <ConsentField />
       {error && <p role="alert">{errorText(error)}</p>}
       <button className="primary" autoFocus={Boolean(phone)} disabled={loading}>
         {loading ? "Sending..." : "Send"}
