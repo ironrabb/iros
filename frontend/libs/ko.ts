@@ -8,9 +8,16 @@ export const ko = {
   "above the city": "도시 위에서 만나세요",
   "Modern apartments. Premium lifestyle.": "현대적인 아파트, 프리미엄 라이프스타일.",
   "A better tomorrow.": "더 나은 내일.",
-  "Explore apartments": "아파트 둘러보기",
+  "How it works": "이용 방법",
+  "Click it on the building or in the list at the top. On a phone, tap it twice.":
+    "건물에서 층을 클릭하거나 위쪽 목록에서 선택하세요. 휴대폰에서는 두 번 누르세요.",
+  "Choose an apartment": "집 선택",
+  "Compare the area, rooms and price.": "면적, 구조, 가격을 비교해 보세요.",
+  "Walk inside or contact us": "내부 둘러보기 또는 문의",
+  "Look at the rooms, or leave your phone number and we call you.":
+    "방을 둘러보거나 전화번호를 남겨 주시면 연락드리겠습니다.",
   "Walk inside": "내부 둘러보기",
-  "Total apartments": "전체 세대",
+  Total: "전체",
   "Price from": "최저가",
   "{count} apartments": "총 {count}세대",
   "{count} available": "분양 가능 {count}세대",

@@ -8,6 +8,7 @@ import AuthDialog from "./AuthDialog";
 import FloorPanel from "./FloorPanel";
 import FloorSelect from "./FloorSelect";
 import HomeIntro from "./HomeIntro";
+import { HowGuide } from "./HowItWorks";
 import type { Apartment } from "@/libs/queries";
 import SceneLoader from "./scene/SceneLoader";
 import type { Move } from "./scene/Walker";
@@ -63,13 +64,10 @@ export default function BuildingView({ initialFloor, initialApartmentId }: Build
             <SiteMenu onSignIn={() => setIsAuthOpen(true)} onHome={() => selectFloor(null)} />
           </header>
           {!floor && (
-            <HomeIntro
-              onSelectFloor={selectFloor}
-              onWalk={(apartment) => {
-                open(apartment);
-                setIsWalking(true);
-              }}
-            />
+            <>
+              <HomeIntro />
+              <HowGuide />
+            </>
           )}
           {floor && (
             <FloorPanel

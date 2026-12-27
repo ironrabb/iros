@@ -46,7 +46,7 @@ export default function ApartmentSearch({ onSelect }: { onSelect: (apartment: Ap
         required
         onChange={(event) => event.target.setCustomValidity("")}
       />
-      <kbd>Ctrl + K</kbd>
+      <kbd>Ctrl K</kbd>
     </form>
   );
 }

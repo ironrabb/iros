@@ -4,28 +4,18 @@ import { FLOORS } from "@/libs/building";
 import { type Apartment, type ApartmentStatus, GET_APARTMENTS } from "@/libs/queries";
 import type { Text } from "@/libs/language";
 import { useLanguage } from "@/libs/useLanguage";
+import { HowButton } from "./HowItWorks";
 import Icon, { type IconName } from "./Icon";
 import Sparkline from "./Sparkline";
 
-/** Shown first by the buttons of the title */
-const FIRST_FLOOR = 10;
-const FIRST_APARTMENT = 1003;
-
 const floors = Array.from({ length: FLOORS }, (_, index) => index + 1);
 
-interface HomeIntroProps {
-  onSelectFloor: (floor: number) => void;
-  onWalk: (apartment: Apartment) => void;
-}
-
-/** Around the whole building: a narrow screen only shows the title and the buttons */
-export default function HomeIntro({ onSelectFloor, onWalk }: HomeIntroProps) {
+/** Around the whole building: a narrow screen only shows the title and the button */
+export default function HomeIntro() {
   const { language, t } = useLanguage();
   const { data } = useQuery(GET_APARTMENTS);
 
   const all = data?.getApartments.list ?? [];
-  const first = all.find(({ apartmentNumber }) => apartmentNumber === FIRST_APARTMENT);
-
   const withStatus = (status: ApartmentStatus) => all.filter(({ apartmentStatus }) => apartmentStatus === status);
   const perFloor = (list: Apartment[]) =>
     floors.map((number) => list.filter(({ apartmentFloor }) => apartmentFloor === number).length);
@@ -37,8 +27,16 @@ export default function HomeIntro({ onSelectFloor, onWalk }: HomeIntroProps) {
   );
   const lowestPrice = available.length ? Math.min(...available.map(({ apartmentPrice }) => apartmentPrice)) : null;
 
-  const stats: { label: Text; value: React.ReactNode; icon: IconName; color: string; values: number[] }[] = [
-    { label: "Available", value: available.length, icon: "home", color: "#4fc98a", values: perFloor(available) },
+  /** The chart is left out where the card also shows the total */
+  const stats: {
+    label: Text;
+    value: React.ReactNode;
+    icon: IconName;
+    color: string;
+    total?: number;
+    values?: number[];
+  }[] = [
+    { label: "Available", value: available.length, icon: "home", color: "#4fc98a", total: all.length },
     { label: "Reserved", value: reserved.length, icon: "calendar", color: "#b07cf0", values: perFloor(reserved) },
     { label: "Sold", value: sold.length, icon: "key", color: "#6d93f5", values: perFloor(sold) },
     {
@@ -70,33 +68,28 @@ export default function HomeIntro({ onSelectFloor, onWalk }: HomeIntroProps) {
           <br />
           {t("A better tomorrow.")}
         </p>
-        <button type="button" className="primary" onClick={() => onSelectFloor(FIRST_FLOOR)}>
-          {t("Explore apartments")} →
-        </button>
-        <button type="button" className="glass" disabled={!first} onClick={() => first && onWalk(first)}>
-          <Icon name="play" /> {t("Walk inside")}
-        </button>
+        <HowButton />
       </div>
 
       {data && (
         <>
-          <div className="card total">
-            {t("Total apartments")}
-            <strong>{all.length}</strong>
-            <Icon name="building" />
-          </div>
-
           <ul className="stats">
-            {stats.map(({ label, value, icon, color, values }) => (
+            {stats.map(({ label, value, icon, color, total, values }) => (
               <li key={label} className="card" style={{ color }}>
                 <span className="round">
                   <Icon name={icon} />
                 </span>
-                <span>
+                {total !== undefined && (
+                  <span>
+                    {t("Total")}
+                    <strong>{total}</strong>
+                  </span>
+                )}
+                <span className={total === undefined ? undefined : "half"}>
                   {t(label)}
                   <strong>{value}</strong>
                 </span>
-                <Sparkline values={values} />
+                {values && <Sparkline values={values} />}
               </li>
             ))}
           </ul>
