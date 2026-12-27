@@ -14,6 +14,11 @@ body {
   margin: 0;
 }
 
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
 .scene {
   position: fixed;
   inset: 0;
@@ -95,7 +100,9 @@ select {
   overflow: auto;
   border: 1px solid rgb(46 200 255 / 40%);
   border-radius: 1rem;
-  background: rgb(11 13 26 / 92%);
+  background: rgb(18 22 42 / 90%);
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 45%);
+  backdrop-filter: blur(14px);
   transform: translateY(-50%);
 }
 
@@ -360,14 +367,20 @@ header .account {
 }
 
 .price {
-  font-size: 1.25rem;
+  color: var(--blue);
+  font-size: 1.4rem;
   font-weight: 700;
 }
 
 .status {
+  display: inline-block;
   align-self: center;
+  justify-self: end;
+  padding: 0.15rem 0.65rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: 0.9rem;
   font-weight: 600;
-  text-align: right;
 }
 
 @media (max-width: 700px) {
@@ -429,6 +442,94 @@ header .account {
 
   .panel li button {
     padding: 0.5rem;
+  }
+}
+
+.intro {
+  display: none;
+}
+
+@media (min-width: 1100px) and (min-height: 540px) {
+  .intro {
+    position: fixed;
+    inset: 6.5rem auto 1rem 1.5rem;
+    display: grid;
+    align-content: center;
+    width: 24rem;
+    /* The building can be turned between the buttons too */
+    pointer-events: none;
+  }
+
+  /* The floors are in the intro */
+  header:has(+ .intro) select {
+    display: none;
+  }
+}
+
+.intro h2 {
+  margin: 0;
+  font-size: 2.75rem;
+  line-height: 1.1;
+}
+
+.intro p {
+  margin-top: 0.75rem;
+  color: #c3c7da;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+.intro ul {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.intro button {
+  display: grid;
+  width: 100%;
+  padding: 0.35rem 0;
+  border: 1px solid rgb(232 234 246 / 20%);
+  border-radius: 0.6rem;
+  background: rgb(18 22 42 / 94%);
+  pointer-events: auto;
+}
+
+.intro button:hover {
+  border-color: var(--blue);
+  background: #1b3556;
+}
+
+.intro .count {
+  color: #5fe39a;
+  font-size: 0.8rem;
+}
+
+.intro .full .count {
+  color: #a3a8c0;
+}
+
+/* A low window of a laptop */
+@media (max-height: 680px) {
+  .intro h2 {
+    font-size: 2rem;
+  }
+
+  .intro p {
+    margin-top: 0.4rem;
+    font-size: 1rem;
+  }
+
+  .intro ul {
+    gap: 0.35rem;
+    margin-top: 0.75rem;
+  }
+
+  .intro button {
+    padding: 0.1rem 0;
   }
 }
 
@@ -524,6 +625,12 @@ header .account {
   }
 }
 
+/* Light of the evening sky at the top of every page except the building */
+body:has(.page) {
+  min-height: 100dvh;
+  background: linear-gradient(#1b2148, transparent 26rem);
+}
+
 .page {
   box-sizing: border-box;
   max-width: 75rem;
@@ -539,13 +646,48 @@ header .account {
   min-height: 2.75rem;
 }
 
-.page section {
-  max-width: 40rem;
-  margin-top: 1.5rem;
+.page section,
+.page details {
+  box-sizing: border-box;
+  min-width: 0;
+  margin-top: 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid rgb(232 234 246 / 15%);
+  border-radius: 1rem;
+  background: #12162a;
 }
 
-.page .next {
-  margin-top: 2.5rem;
+/* Two cards side by side, one below the other on a narrow screen */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.page .columns > section {
+  margin-top: 0;
+}
+
+.columns > section > p:not(.hint) {
+  color: #c3c7da;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+/* The contacts next to the questions are as high as their text */
+.columns > div + section {
+  align-self: start;
+}
+
+.page li button span:nth-child(3) {
+  color: #a3a8c0;
+}
+
+.page .statuses ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 0 2.5rem;
 }
 
 .statuses li {
@@ -572,13 +714,18 @@ header .account {
   font-size: 1rem;
 }
 
-.page .form {
-  max-width: 23rem;
+.page details {
+  margin-top: 0;
+  padding: 0 1.25rem;
 }
 
-.page details {
-  max-width: 45rem;
-  border-bottom: 1px solid rgb(232 234 246 / 15%);
+.page details + details {
+  margin-top: 0.75rem;
+}
+
+.page details[open],
+.page details:hover {
+  border-color: rgb(46 200 255 / 40%);
 }
 
 .page summary {
@@ -622,13 +769,17 @@ header .account {
   cursor: default;
 }
 
-.page .primary {
+.page > .primary {
   max-width: 20rem;
+}
+
+.primary:hover:enabled {
+  background: #6ad8ff;
 }
 
 .page table {
   width: 100%;
-  margin: 1.25rem 0;
+  margin: 1rem 0 0;
   border-collapse: collapse;
 }
 
@@ -640,9 +791,21 @@ header .account {
 
 .page th,
 .page td {
-  padding: 0.75rem 1rem 0.75rem 0;
+  padding: 0.75rem;
   border-bottom: 1px solid rgb(232 234 246 / 15%);
-  vertical-align: top;
+}
+
+.page tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.page tbody tr:hover {
+  background: rgb(46 200 255 / 6%);
+}
+
+/* Name in the inquiries */
+.page td:nth-child(3) {
+  min-width: 8rem;
 }
 
 .page td:not(.message) {
@@ -657,7 +820,10 @@ header .account {
 
 .page .new {
   color: #5fe39a;
-  font-weight: 600;
+}
+
+.page .blocked {
+  color: #ff8b9c;
 }
 
 .page .mark {
@@ -671,8 +837,18 @@ header .account {
   background: none;
 }
 
+.page .mark:hover:enabled,
+.tabs a:hover,
+.top > a:hover {
+  background: rgb(46 200 255 / 12%);
+}
+
 .page .delete {
   border-color: var(--red);
+}
+
+.page .delete:hover:enabled {
+  background: rgb(255 46 77 / 20%);
 }
 
 .tabs,
@@ -693,10 +869,14 @@ header .account {
 
 .tabs a[aria-current] {
   border-color: var(--blue);
+  background: rgb(46 200 255 / 12%);
   color: var(--blue);
 }
 
-.filters > * {
+/* Everything in one line has the same height */
+.filters > *,
+.page .filters .mark,
+.page .actions .mark {
   box-sizing: border-box;
   min-height: 2.75rem;
   margin: 0;
@@ -735,7 +915,19 @@ header .account {
 }
 
 @media (max-width: 700px) {
-  /* Every inquiry becomes a card */
+  .page {
+    padding: 1rem 1rem 3rem;
+  }
+
+  .page .menu {
+    right: 1rem;
+  }
+
+  .page section {
+    padding: 1rem;
+  }
+
+  /* Every row of a table becomes a block */
   .page thead {
     display: none;
   }

@@ -17,8 +17,10 @@ export default function AdminPanel() {
           <ApartmentStatuses />
         </>
       )}
-      <h2 className="next">Inquiries</h2>
-      <InquiryList />
+      <section>
+        <h2>Inquiries</h2>
+        <InquiryList />
+      </section>
     </>
   );
 }

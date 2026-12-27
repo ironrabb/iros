@@ -41,24 +41,28 @@ export default function Help() {
     <main className="page">
       <PageNav />
       <h1>Help</h1>
-      {QUESTIONS.map(([question, answer]) => (
-        <details key={question}>
-          <summary>{question}</summary>
-          <p>{answer}</p>
-        </details>
-      ))}
-      <section>
-        <h2>Contact us</h2>
-        <p>
-          Phone: <a href={`tel:${PHONE.replaceAll(" ", "")}`}>{PHONE}</a>
-        </p>
-        <p>
-          Email: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-        </p>
-        <p>
-          <Link href="/privacy">What we store about you</Link>
-        </p>
-      </section>
+      <div className="columns">
+        <div>
+          {QUESTIONS.map(([question, answer]) => (
+            <details key={question}>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+        <section>
+          <h2>Contact us</h2>
+          <p>
+            Phone: <a href={`tel:${PHONE.replaceAll(" ", "")}`}>{PHONE}</a>
+          </p>
+          <p>
+            Email: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          </p>
+          <p>
+            <Link href="/privacy">What we store about you</Link>
+          </p>
+        </section>
+      </div>
     </main>
   );
 }

@@ -111,12 +111,15 @@ export default function ProfileForms() {
   if (!data) return <p className="hint">{error ? "The profile could not be loaded." : "Loading..."}</p>;
 
   return (
-    <>
-      <ContactsForm profile={data.getMyProfile} />
+    <div className="columns">
+      <section>
+        <h2>Contacts</h2>
+        <ContactsForm profile={data.getMyProfile} />
+      </section>
       <section>
         <h2>Password</h2>
         <PasswordForm />
       </section>
-    </>
+    </div>
   );
 }

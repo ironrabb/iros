@@ -73,116 +73,120 @@ export default function MemberList() {
   return (
     <>
       <AdminTabs />
-      <h2 className="next">Members</h2>
-      <div className="filters">
-        <SearchField
-          label="Search by nickname or phone"
-          onSearch={(next) => {
-            setText(next);
-            setPage(1);
-          }}
-        />
-        <select
-          aria-label="Sort"
-          value={sort}
-          onChange={(event) => {
-            setSort(event.target.value);
-            setPage(1);
-          }}
-        >
-          {Object.keys(SORTS).map((label) => (
-            <option key={label}>{label}</option>
-          ))}
-        </select>
-      </div>
-      <p className="hint" role="status">
-        {total ? `${total} found` : "Nobody found."}
-      </p>
-      {(deleteState.error || blockState.error) && (
-        <p role="alert" className="hint">
-          Not saved. Please try again.
+      <section>
+        <h2>Members</h2>
+        <div className="filters">
+          <SearchField
+            label="Search by nickname or phone"
+            onSearch={(next) => {
+              setText(next);
+              setPage(1);
+            }}
+          />
+          <select
+            aria-label="Sort"
+            value={sort}
+            onChange={(event) => {
+              setSort(event.target.value);
+              setPage(1);
+            }}
+          >
+            {Object.keys(SORTS).map((label) => (
+              <option key={label}>{label}</option>
+            ))}
+          </select>
+        </div>
+        <p className="hint" role="status">
+          {total ? `${total} found` : "Nobody found."}
         </p>
-      )}
-      {list.length > 0 && (
-        <table>
-          <thead>
-            <tr>
-              <th>Nickname</th>
-              <th>Phone</th>
-              <th>Joined</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {list.map((member) => (
-              <tr key={member._id}>
-                <td className="number">{member.memberNick}</td>
-                <td>
-                  {member.memberPhone && (
-                    <a href={`tel:${member.memberPhone.replace(/[^\d+]/g, "")}`}>{member.memberPhone}</a>
-                  )}
-                </td>
-                <td>{formatDate(member.createdAt)}</td>
-                <td>
-                  {member.memberStatus === "ACTIVE" ? "Active" : "Blocked"}
-                  {member.memberType === "ADMIN" && ", admin"}
-                </td>
-                <td>
-                  {/* The API does not let admins change themselves here or delete an admin */}
-                  {member.memberNick === me?.memberNick ? (
-                    "This is you"
-                  ) : (
-                    <div className="actions">
-                      <button
-                        type="button"
-                        className="mark"
-                        aria-label={`Edit ${member.memberNick}`}
-                        onClick={() => setEdited(member)}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        className="mark"
-                        aria-label={`${member.memberStatus === "ACTIVE" ? "Block" : "Unblock"} ${member.memberNick}`}
-                        disabled={isBusy}
-                        onClick={() => block(member)}
-                      >
-                        {member.memberStatus === "ACTIVE" ? "Block" : "Unblock"}
-                      </button>
-                      {member.memberType !== "ADMIN" && (
+        {(deleteState.error || blockState.error) && (
+          <p role="alert" className="hint">
+            Not saved. Please try again.
+          </p>
+        )}
+        {list.length > 0 && (
+          <table>
+            <thead>
+              <tr>
+                <th>Nickname</th>
+                <th>Phone</th>
+                <th>Joined</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((member) => (
+                <tr key={member._id}>
+                  <td className="number">{member.memberNick}</td>
+                  <td>
+                    {member.memberPhone && (
+                      <a href={`tel:${member.memberPhone.replace(/[^\d+]/g, "")}`}>{member.memberPhone}</a>
+                    )}
+                  </td>
+                  <td>{formatDate(member.createdAt)}</td>
+                  <td>
+                    <span className={`status ${member.memberStatus === "ACTIVE" ? "new" : "blocked"}`}>
+                      {member.memberStatus === "ACTIVE" ? "Active" : "Blocked"}
+                    </span>
+                    {member.memberType === "ADMIN" && " Admin"}
+                  </td>
+                  <td>
+                    {/* The API does not let admins change themselves here or delete an admin */}
+                    {member.memberNick === me?.memberNick ? (
+                      "This is you"
+                    ) : (
+                      <div className="actions">
                         <button
                           type="button"
-                          className="mark delete"
-                          aria-label={`Delete ${member.memberNick}`}
-                          disabled={isBusy}
-                          onClick={() => remove(member)}
+                          className="mark"
+                          aria-label={`Edit ${member.memberNick}`}
+                          onClick={() => setEdited(member)}
                         >
-                          Delete
+                          Edit
                         </button>
-                      )}
-                    </div>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-      {pages > 1 && (
-        <nav className="pages" aria-label="Pages">
-          <button type="button" className="link" disabled={page === 1} onClick={() => setPage(page - 1)}>
-            ← Back
-          </button>
-          <span>
-            Page {page} of {pages}
-          </span>
-          <button type="button" className="link" disabled={page >= pages} onClick={() => setPage(page + 1)}>
-            Next →
-          </button>
-        </nav>
-      )}
+                        <button
+                          type="button"
+                          className="mark"
+                          aria-label={`${member.memberStatus === "ACTIVE" ? "Block" : "Unblock"} ${member.memberNick}`}
+                          disabled={isBusy}
+                          onClick={() => block(member)}
+                        >
+                          {member.memberStatus === "ACTIVE" ? "Block" : "Unblock"}
+                        </button>
+                        {member.memberType !== "ADMIN" && (
+                          <button
+                            type="button"
+                            className="mark delete"
+                            aria-label={`Delete ${member.memberNick}`}
+                            disabled={isBusy}
+                            onClick={() => remove(member)}
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {pages > 1 && (
+          <nav className="pages" aria-label="Pages">
+            <button type="button" className="link" disabled={page === 1} onClick={() => setPage(page - 1)}>
+              ← Back
+            </button>
+            <span>
+              Page {page} of {pages}
+            </span>
+            <button type="button" className="link" disabled={page >= pages} onClick={() => setPage(page + 1)}>
+              Next →
+            </button>
+          </nav>
+        )}
+      </section>
       {edited && <MemberEditDialog member={edited} onClose={() => setEdited(null)} />}
     </>
   );

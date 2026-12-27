@@ -36,19 +36,21 @@ export default function Privacy() {
     <main className="page">
       <PageNav />
       <h1>Privacy</h1>
-      {SECTIONS.map(([title, text]) => (
-        <section key={title}>
-          <h2>{title}</h2>
-          <p>{text}</p>
+      <div className="columns">
+        {SECTIONS.map(([title, text]) => (
+          <section key={title}>
+            <h2>{title}</h2>
+            <p>{text}</p>
+          </section>
+        ))}
+        <section>
+          <h2>See, correct or delete your data</h2>
+          <p>
+            Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a> and tell us your nickname or the phone number from your
+            inquiry.
+          </p>
         </section>
-      ))}
-      <section>
-        <h2>See, correct or delete your data</h2>
-        <p>
-          Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a> and tell us your nickname or the phone number from your
-          inquiry.
-        </p>
-      </section>
+      </div>
     </main>
   );
 }

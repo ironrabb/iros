@@ -19,7 +19,7 @@ function StatusSwitch({ inquiry: { _id, inquiryName, inquiryStatus } }: { inquir
 
   return (
     <>
-      <span className={inquiryStatus === "NEW" ? "new" : undefined}>{LABELS[inquiryStatus]}</span>
+      <span className={inquiryStatus === "NEW" ? "status new" : "status"}>{LABELS[inquiryStatus]}</span>
       <button
         type="button"
         className="mark"

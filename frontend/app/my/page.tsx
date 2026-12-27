@@ -11,8 +11,10 @@ export const metadata: Metadata = {
 export default function My() {
   return (
     <MemberPage title="My page" hint="Sign in to see your favorite apartments and inquiries.">
-      <MyFavorites />
-      <MyInquiries />
+      <div className="columns">
+        <MyFavorites />
+        <MyInquiries />
+      </div>
     </MemberPage>
   );
 }

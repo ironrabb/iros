@@ -8,6 +8,7 @@ import AuthDialog from "./AuthDialog";
 import FavoritesPanel from "./FavoritesPanel";
 import FloorPanel from "./FloorPanel";
 import FloorSelect from "./FloorSelect";
+import HomeIntro from "./HomeIntro";
 import SceneLoader from "./scene/SceneLoader";
 import type { Move } from "./scene/Walker";
 import WalkOverlay from "./WalkOverlay";
@@ -62,6 +63,7 @@ export default function BuildingView({ initialFloor, initialApartmentId }: Build
             <FloorSelect floor={floor} onChange={selectFloor} />
             <SiteMenu onSignIn={() => setIsAuthOpen(true)} onFavorites={() => setIsFavoritesOpen(true)} />
           </header>
+          {!floor && !isFavoritesOpen && <HomeIntro onSelect={selectFloor} />}
           {isFavoritesOpen && member ? (
             <FavoritesPanel
               onSelect={(apartment) => show(apartment.apartmentFloor, apartment._id)}
