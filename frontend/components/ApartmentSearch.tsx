@@ -39,6 +39,7 @@ export default function ApartmentSearch({ onSelect }: { onSelect: (apartment: Ap
       <Icon name="search" />
       <input
         ref={inputRef}
+        name="apartment"
         type="search"
         inputMode="numeric"
         aria-label={t("Apartment number")}

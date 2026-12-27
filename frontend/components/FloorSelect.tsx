@@ -12,6 +12,7 @@ export default function FloorSelect({ floor, onChange }: FloorSelectProps) {
   const { t } = useLanguage();
   return (
     <select
+      name="floor"
       aria-label={t("Choose a floor")}
       // Chrome on iPhone adds its own attribute before React starts, which is harmless
       suppressHydrationWarning

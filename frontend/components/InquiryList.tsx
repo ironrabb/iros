@@ -134,6 +134,7 @@ export default function InquiryList() {
           }}
         />
         <select
+          name="status"
           aria-label={t("Status")}
           value={status ?? ""}
           onChange={(event) => {

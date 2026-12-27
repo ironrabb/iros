@@ -96,6 +96,7 @@ export default function MemberList() {
             }}
           />
           <select
+            name="sort"
             aria-label={t("Sort")}
             value={sort}
             onChange={(event) => {

@@ -55,6 +55,7 @@ function StatusSelect({
       <label>
         <span className="number">{apartmentNumber}</span>
         <select
+          name="status"
           className="status"
           value={apartmentStatus}
           disabled={loading}

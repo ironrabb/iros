@@ -11,6 +11,7 @@ export default function SearchField({ label, onSearch }: SearchFieldProps) {
 
   return (
     <input
+      name="search"
       type="search"
       aria-label={label}
       placeholder={label}
