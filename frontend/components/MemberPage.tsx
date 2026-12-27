@@ -23,7 +23,7 @@ export default function MemberPage({ title, hint, children }: MemberPageProps) {
       <h1>{title}</h1>
       {member ? (
         // Another member starts with an empty page
-        <Fragment key={member.accessToken}>{children}</Fragment>
+        <Fragment key={member._id}>{children}</Fragment>
       ) : (
         <>
           <p className="hint">{hint}</p>

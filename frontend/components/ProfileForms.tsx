@@ -70,7 +70,10 @@ function PasswordForm() {
     const form = new FormData(element);
     const input = { currentPassword: String(form.get("current")), newPassword: String(form.get("new")) };
     try {
-      await update({ variables: { input } });
+      const result = await update({ variables: { input } });
+      const member = getMember();
+      // The old token has stopped working
+      if (member && result.data) setMember({ ...member, accessToken: result.data.updateMyPassword.accessToken });
       element.reset();
     } catch {
       // The error is shown in the form
@@ -90,7 +93,7 @@ function PasswordForm() {
       {error && <p role="alert">{PASSWORD_ERRORS[errorCode(error) ?? ""] ?? FAILED}</p>}
       {data && !loading && (
         <p className="sent" role="status">
-          The password is changed.
+          The password is changed. Other devices are signed out.
         </p>
       )}
       <button className="primary" disabled={loading}>

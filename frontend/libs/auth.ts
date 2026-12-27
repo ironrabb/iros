@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 export interface SignedMember {
+  _id: string;
   memberNick: string;
   memberType: "USER" | "ADMIN";
   accessToken: string;

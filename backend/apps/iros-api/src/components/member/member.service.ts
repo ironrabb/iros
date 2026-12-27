@@ -54,19 +54,19 @@ export class MemberService {
 		return member;
 	}
 
-	public async updateMyPassword(
-		memberId: ObjectId,
-		{ currentPassword, newPassword }: PasswordUpdate,
-	): Promise<boolean> {
+	public async updateMyPassword(memberId: ObjectId, { currentPassword, newPassword }: PasswordUpdate): Promise<Member> {
 		const { memberPassword } = await this.memberModel.findById(memberId).select('+memberPassword').exec();
 		// Not UNAUTHENTICATED: the member is signed in, only the typed password is wrong
 		if (!(await this.authService.comparePasswords(currentPassword, memberPassword)))
 			throw new ForbiddenException(Message.WRONG_PASSWORD);
 
-		// shortcut: other devices stay signed in until their token expires, keep a password date in the token to stop them
-		const hashedPassword = await this.authService.hashPassword(newPassword);
-		await this.memberModel.updateOne({ _id: memberId }, { memberPassword: hashedPassword }).exec();
-		return true;
+		const update = {
+			memberPassword: await this.authService.hashPassword(newPassword),
+			$inc: { tokenVersion: 1 }, // signs out every other device
+		};
+		const member = await this.memberModel.findByIdAndUpdate(memberId, update, { new: true }).exec();
+		member.accessToken = await this.authService.createToken(member);
+		return member;
 	}
 
 	public async getAllMembersByAdmin({ page, limit }: OrdinaryInquiry): Promise<Members> {

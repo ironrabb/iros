@@ -34,6 +34,12 @@ const MemberSchema = new Schema(
 			select: false,
 			required: true,
 		},
+
+		// Grows with every new password, so older tokens stop working
+		tokenVersion: {
+			type: Number,
+			default: 0,
+		},
 	},
 	{ timestamps: true, collection: 'members' },
 );

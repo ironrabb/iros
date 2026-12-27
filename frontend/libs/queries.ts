@@ -254,11 +254,14 @@ export const UPDATE_PROFILE: TypedDocumentNode<
 `;
 
 export const UPDATE_PASSWORD: TypedDocumentNode<
-  { updateMyPassword: boolean },
+  { updateMyPassword: Pick<SignedMember, "_id" | "accessToken"> },
   { input: { currentPassword: string; newPassword: string } }
 > = gql`
   mutation UpdatePassword($input: PasswordUpdate!) {
-    updateMyPassword(input: $input)
+    updateMyPassword(input: $input) {
+      _id
+      accessToken
+    }
   }
 `;
 

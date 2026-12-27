@@ -22,6 +22,8 @@ export class Member {
 
 	memberPassword?: string;
 
+	tokenVersion?: number;
+
 	@Field(() => String, { nullable: true })
 	accessToken?: string;
 

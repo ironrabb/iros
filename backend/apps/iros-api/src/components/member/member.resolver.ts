@@ -53,11 +53,11 @@ export class MemberResolver {
 
 	@Throttle({ default: { ttl: minutes(10), limit: 5 } })
 	@UseGuards(GqlThrottlerGuard, AuthGuard)
-	@Mutation(() => Boolean)
+	@Mutation(() => Member, { description: 'Returns a new token, all older tokens stop working' })
 	public async updateMyPassword(
 		@Args('input') input: PasswordUpdate,
 		@AuthMember('_id') memberId: ObjectId,
-	): Promise<boolean> {
+	): Promise<Member> {
 		console.log('Mutation: updateMyPassword');
 		return await this.memberService.updateMyPassword(memberId, input);
 	}

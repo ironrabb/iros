@@ -22,15 +22,17 @@ export class AuthService {
 		return await bcrypt.compare(password, hashedPassword);
 	}
 
-	public async createToken({ _id, memberNick, memberType }: Member): Promise<string> {
-		return await this.jwtService.signAsync({ _id, memberNick, memberType });
+	public async createToken({ _id, memberNick, memberType, tokenVersion }: Member): Promise<string> {
+		return await this.jwtService.signAsync({ _id, memberNick, memberType, tokenVersion });
 	}
 
 	public async verifyToken(token: string): Promise<Member> {
 		const payload = await this.jwtService.verifyAsync<Member>(token).catch((): null => null);
 		// Read the member from the database, so a block or a new role works at once and not when the token expires
 		const member = payload && (await this.memberModel.findById(payload._id).exec());
-		if (member?.memberStatus !== MemberStatus.ACTIVE) throw new UnauthorizedException(Message.NOT_AUTHENTICATED);
+		// Tokens from before this field have no version
+		if (member?.memberStatus !== MemberStatus.ACTIVE || (payload.tokenVersion ?? 0) !== member.tokenVersion)
+			throw new UnauthorizedException(Message.NOT_AUTHENTICATED);
 		return member;
 	}
 }
